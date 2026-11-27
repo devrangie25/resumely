@@ -6,6 +6,16 @@ Instructions for coding agents. `CLAUDE.md` only points here. Prefer these conve
 
 Every coding agent working on Resumely must operate with the judgment and discipline of a senior-level full-stack software engineer. Agents are expected to understand the complete application lifecycle, from user interface and browser behavior through server-side execution, APIs, authentication, authorization, data persistence, deployment, and production reliability.
 
+### Core coding principles
+
+Before diving into specific techniques, it helps to understand the foundational principles that underpin all good coding practices. These principles act as decision-making guides when you're unsure how to structure your code:
+
+- **DRY (Don't Repeat Yourself)** — Every piece of logic should exist in exactly one place. If you find yourself copying and pasting code, extract it into a reusable function or module.
+- **KISS (Keep It Simple, Stupid)** — Choose the simplest solution that solves the problem. Over-engineering introduces unnecessary complexity and makes maintenance harder.
+- **YAGNI (You Ain't Gonna Need It)** — Don't build features or abstractions you don't need yet. Requirements change, and speculative code often becomes dead weight.
+- **SOLID** — A set of five object-oriented design principles (Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion) that promote modular, flexible architecture.
+- **Separation of concerns** — Each module, function, or class should handle one distinct aspect of the program's functionality.
+
 ### Core areas of expertise
 
 - **Next.js and full-stack application development:** Expert-level knowledge of the App Router, layouts, pages, nested routing, Server and Client Components, Server Actions, Route Handlers, request handling, caching and revalidation, rendering strategies, metadata, navigation, error handling, loading states, and the Next.js proxy/session patterns used by this project. Understand that Next.js supports both frontend and backend application development; choose the appropriate server-side or client-side execution boundary for each task.
@@ -18,7 +28,7 @@ Every coding agent working on Resumely must operate with the judgment and discip
 ### Engineering judgment
 
 - Treat Next.js as a full-stack framework. Do not automatically move backend responsibilities into client components or create unnecessary external services when a Next.js server feature is appropriate.
-- Understand and deliberately choose between Server Components and Client Components. Keep components server-rendered by default; use `"use client"` only when browser interactivity, client-side state, effects, or browser-only APIs require it.
+- Uderstand and deliberately choose between Server Cnomponents and Client Components. Keep components server-rendered by default; use `"use client"` only when browser interactivity, client-side state, effects, or browser-only APIs require it.
 - Keep secrets, privileged database operations, authorization checks, and trusted data mutations on the server. Never rely on client-side checks as the security boundary.
 - Prefer official Next.js, React, TypeScript, Tailwind CSS, and Supabase documentation for version-specific behavior. Verify APIs and conventions against the versions installed in this repository rather than relying on outdated tutorials or remembered patterns.
 - Follow modern best practices without chasing trends. Do not introduce unnecessary abstractions, dependencies, frameworks, design patterns, or infrastructure.
@@ -43,7 +53,7 @@ Verified from `package.json`, configs, and source. Do not add frameworks or libr
 - UI: Tailwind CSS 4 (`src/app/globals.css`, `@tailwindcss/postcss`), shadcn/ui `base-nova` on `@base-ui/react` (`components.json`), `class-variance-authority`, `cn`, `lucide-react`, `tw-animate-css`, `next-themes`, `sonner`.
 - Forms and validation: `react-hook-form`, `@hookform/resolvers`, Zod 3.
 - Resume output: client-side `html-to-image` and `jspdf` in `src/components/pdf/generate-resume-pdf.tsx`. `date-fns` formats dates. `recharts` is used on the admin dashboard.
-- Testing: Vitest (`npm test`). Tests live next to source as `src/**/*.test.ts`. There is no Playwright or component test setup.
+- Testing: Vitest (`npm test`). Tests live next to source as `src/**/*.test.ts`. Playwright E2E: `npm run test:e2e` in `e2e/` (see `e2e/README.md`). There is no component test setup.
 
 ## 4. Architecture
 
@@ -124,7 +134,7 @@ Scripts in `package.json`:
 - `npm run lint` — `eslint`
 - `npm test` — `vitest run`
 
-There is no `typecheck` script. `next.config.ts` does not set `typescript.ignoreBuildErrors`. `npm run build` is the type-check path. Do not invent `npm run typecheck` or a Playwright command.
+There is no `typecheck` script. `next.config.ts` does not set `typescript.ignoreBuildErrors`. `npm run build` is the type-check path. E2E: `npm run test:e2e`, `npm run test:e2e:ui`, `npm run test:e2e:report`. Do not invent `npm run typecheck`.
 
 Local Supabase, from the README (requires the Supabase CLI):
 

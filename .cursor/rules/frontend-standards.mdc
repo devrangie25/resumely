@@ -1,0 +1,56 @@
+---
+description: Frontend implementation standards for React components, Next.js UI, Tailwind CSS, responsive layouts, and accessibility.
+globs: src/components/**/*.tsx, src/app/**/*.tsx, src/app/**/*.css
+alwaysApply: false
+---
+
+# Frontend Standards
+
+Stack and server boundaries: see `resumely.mdc` and [AGENTS.md](AGENTS.md). This rule covers UI implementation only.
+
+## Architecture
+
+- Default to **Server Components** in `src/app/` and data-fetching shells (`SiteHeader`, `AppHeader`, `PlatformStats`). Add `"use client"` only for forms, browser APIs, local UI state, or shadcn interactive primitives.
+- Compose feature UI from `src/components/ui/*` (shadcn **base-nova**, `@base-ui/react`) and shared resume pieces in `src/components/resume/shared.tsx` before adding one-off markup.
+- Keep mutations in server actions; client components call actions and surface `{ error }` — do not treat client auth as a security boundary.
+
+## Tailwind CSS 4
+
+- Use utilities and tokens from `src/app/globals.css` (`@theme inline`, CSS variables). No separate `tailwind.config` — avoid legacy `@apply` except where the file already uses it.
+- Typography: `font-heading` for titles, `text-muted-foreground` for secondary copy; spacing rhythm like existing pages (`max-w-6xl`, `px-4`, `py-8`).
+
+## Responsive and layout
+
+- **Mobile-first**: base styles, then `sm:` / `md:` / `lg:` breakpoints (match dashboard, landing, editor layouts).
+- Signed-in and marketing pages: skip link + `<main id="main-content">` when adding a new full-page route.
+
+## Accessibility and HTML
+
+- Prefer semantic elements (`header`, `nav`, `main`, `article`, `section`) and visible focus styles already used on skip links and controls.
+- Forms: associate labels (`Label` + `htmlFor`), expose errors from react-hook-form; icon-only buttons need discernible names (`aria-label`).
+
+## States
+
+- **Empty**: inline empty states (e.g. dashboard “No resumes yet”) when the screen has no data.
+- **Loading / error**: match the screen’s pattern — inline UI, `Suspense` where already used (`login`), or `notFound()` for missing resources; do not add `loading.tsx` / `error.tsx` unless the route family adopts them project-wide.
+
+## Client components
+
+- Minimize `useState` / `useEffect`; prefer server-fetched initial props, server actions, and RHF for forms. Effects are appropriate for subscriptions, mounts (e.g. PDF/carousel), and unavoidable DOM measurement — not for data that can load on the server.
+- PDF and preview stay client-side (`html-to-image`, `jspdf`); keep that boundary, do not pull PDF generation into Server Components.
+
+## Examples
+
+```tsx
+// ✅ Server page fetches; client island only for actions
+export default async function DashboardPage() {
+  const { data: resumes } = await supabase.from("resumes").select("...");
+  return (
+    <main id="main-content" className="mx-auto w-full max-w-6xl px-4 py-8">
+      {resumes?.length ? <ResumeList resumes={...} /> : <EmptyState />}
+    </main>
+  );
+}
+
+// ❌ "use client" wrapper only to read cookies or load Supabase rows
+```
