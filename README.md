@@ -50,3 +50,4 @@ Google, GitHub, and Facebook buttons are wired in the app. Add each provider’s
 - `npm run dev` — development server
 - `npm run build` — production build
 - `npm run lint` — ESLint
+- `npm test` — Vitest unit tests
