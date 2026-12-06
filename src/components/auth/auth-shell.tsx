@@ -13,7 +13,7 @@ export function AuthShell({
 }) {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-12">
-      <Link href="/" className="mb-8 font-heading text-lg font-semibold">
+      <Link href="/" className="mb-8 font-heading text-lg font-semibold text-primary">
         Resumely
       </Link>
       <h1 className="font-heading text-2xl font-semibold tracking-tight">

@@ -77,7 +77,7 @@ export function PagedPreview({
               </p>
             ) : null}
             <div
-              className="mx-auto overflow-hidden bg-white shadow-lg ring-1 ring-zinc-200"
+              className="mx-auto overflow-hidden bg-white shadow-lg ring-1 ring-border"
               style={{
                 width: `calc(${PAGE_WIDTH_MM}mm * ${activeScale})`,
                 height: `calc(${PAGE_HEIGHT_MM}mm * ${activeScale})`,

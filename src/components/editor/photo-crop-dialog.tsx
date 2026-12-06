@@ -117,7 +117,7 @@ export function PhotoCropDialog({
         </DialogHeader>
         <div className="grid justify-items-center gap-4">
           <div
-            className="relative overflow-hidden rounded-full bg-zinc-200"
+            className="relative overflow-hidden rounded-full bg-muted"
             style={{ width: VIEW, height: VIEW, touchAction: "none" }}
             onPointerDown={(event) => {
               event.currentTarget.setPointerCapture(event.pointerId);

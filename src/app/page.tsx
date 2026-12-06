@@ -41,14 +41,14 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
-          <div className="flex justify-center overflow-hidden rounded-2xl bg-zinc-100 p-4 shadow-inner">
+          <div className="flex justify-center overflow-hidden rounded-2xl bg-muted p-4 shadow-inner">
             <SampleResumeCarousel content={sampleResumeContent} />
           </div>
         </section>
 
         <PlatformStats />
 
-        <section className="border-t bg-zinc-50">
+        <section className="border-t bg-muted/60">
           <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-16 md:grid-cols-3">
             {[
               {
@@ -66,7 +66,7 @@ export default function HomePage() {
             ].map((feature) => (
               <article
                 key={feature.title}
-                className="rounded-xl border bg-background p-5"
+                className="rounded-xl border bg-card p-5"
               >
                 <h2 className="font-heading text-base font-medium">
                   {feature.title}

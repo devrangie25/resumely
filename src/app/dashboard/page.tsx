@@ -46,7 +46,7 @@ export default async function DashboardPage() {
             }))}
           />
         ) : (
-          <div className="mt-12 rounded-xl border border-dashed p-10 text-center">
+          <div className="mt-12 rounded-xl border border-dashed bg-card p-10 text-center">
             <h2 className="font-heading text-lg font-medium">No resumes yet</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
               Start with a clean template, add your experience, and download a

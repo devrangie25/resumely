@@ -67,7 +67,7 @@ export function ResumePreview({
       data-resume-family={family}
       className={cn(
         "w-[210mm] min-h-[297mm] text-zinc-900",
-        chrome && "shadow-lg ring-1 ring-zinc-200",
+        chrome && "shadow-lg ring-1 ring-border",
         theme.fullBleed ? "p-0" : "px-10 py-10",
         className,
       )}

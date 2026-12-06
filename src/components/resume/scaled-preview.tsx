@@ -12,7 +12,7 @@ export function ScaledPreview({
 }) {
   return (
     <div
-      className="overflow-hidden shadow-lg ring-1 ring-zinc-200"
+      className="overflow-hidden shadow-lg ring-1 ring-border"
       style={{
         width: `calc(210mm * ${scale})`,
         height: `calc(297mm * ${scale})`,

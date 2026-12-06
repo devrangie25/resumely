@@ -50,7 +50,7 @@ Verified from `package.json`, configs, and source. Do not add frameworks or libr
 - App: Next.js 16.3 App Router (`src/app`), React 19, TypeScript `strict`. Path alias `@/*` → `src/*`.
 - Data and auth: `@supabase/ssr` and `@supabase/supabase-js` against Supabase Auth and Postgres. Local Postgres major version in `supabase/config.toml` is 17. There is no ORM.
 - Email: Resend (`src/lib/resume/email.ts`), only when `RESEND_API_KEY` is set.
-- UI: Tailwind CSS 4 (`src/app/globals.css`, `@tailwindcss/postcss`), shadcn/ui `base-nova` on `@base-ui/react` (`components.json`), `class-variance-authority`, `cn`, `lucide-react`, `tw-animate-css`, `next-themes`, `sonner`.
+- UI: Tailwind CSS 4 (`src/app/globals.css`, `@tailwindcss/postcss`), shadcn/ui `base-nova` on `@base-ui/react` (`components.json`), `class-variance-authority`, `cn`, `lucide-react`, `tw-animate-css`, `next-themes`, `sonner`. App chrome colors live in `src/app/globals.css` (`@theme inline` plus `:root` / `.dark`): purple `--primary` scale, semantic `success` / `info` / `warning` / `danger`, and dashboard metric tokens (`users`, `resumes`, `downloads`, `emails`, `created`, `duplicated`, `deleted`). Resume template palettes in `src/lib/resume/theme.ts` are document colors, not app chrome.
 - Forms and validation: `react-hook-form`, `@hookform/resolvers`, Zod 3.
 - Resume output: client-side `html-to-image` and `jspdf` in `src/components/pdf/generate-resume-pdf.tsx`. `date-fns` formats dates. `recharts` is used on the admin dashboard.
 - Testing: Vitest (`npm test`). Tests live next to source as `src/**/*.test.ts`. Playwright E2E: `npm run test:e2e` in `e2e/` (see `e2e/README.md`). There is no component test setup.

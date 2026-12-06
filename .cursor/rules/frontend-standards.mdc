@@ -16,7 +16,7 @@ Stack and server boundaries: see `resumely.mdc` and [AGENTS.md](AGENTS.md). This
 
 ## Tailwind CSS 4
 
-- Use utilities and tokens from `src/app/globals.css` (`@theme inline`, CSS variables). No separate `tailwind.config` — avoid legacy `@apply` except where the file already uses it.
+- Use utilities and tokens from `src/app/globals.css` (`@theme inline`, CSS variables). Prefer semantic classes (`bg-primary`, `text-muted-foreground`, `bg-users-bg`) over raw palette utilities. No separate `tailwind.config` — avoid legacy `@apply` except where the file already uses it. Resume templates keep document zinc/hex colors.
 - Typography: `font-heading` for titles, `text-muted-foreground` for secondary copy; spacing rhythm like existing pages (`max-w-6xl`, `px-4`, `py-8`).
 
 ## Responsive and layout

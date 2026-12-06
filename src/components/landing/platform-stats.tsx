@@ -23,7 +23,7 @@ export async function PlatformStats() {
         </h2>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((item) => (
-            <article key={item.label} className="rounded-xl border bg-background p-5">
+            <article key={item.label} className="rounded-xl border bg-card p-5">
               <p className="font-heading text-3xl font-semibold tabular-nums">
                 {item.value.toLocaleString()}
               </p>

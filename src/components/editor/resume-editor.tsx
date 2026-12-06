@@ -382,7 +382,7 @@ export function ResumeEditor({
         />
       </div>
 
-      <div className="hidden space-y-4 overflow-auto rounded-xl bg-zinc-100 p-4 lg:sticky lg:top-4 lg:block lg:max-h-[calc(100vh-2rem)] lg:self-start xl:p-6">
+      <div className="hidden space-y-4 overflow-auto rounded-xl bg-muted p-4 lg:sticky lg:top-4 lg:block lg:max-h-[calc(100vh-2rem)] lg:self-start xl:p-6">
         <AccentColorPanel
           value={content.theme?.primary ?? ""}
           templateId={templateId}
