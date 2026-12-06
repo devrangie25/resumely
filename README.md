@@ -45,6 +45,10 @@ Google, GitHub, and Facebook buttons are wired in the app. Add each provider’s
 - `http://localhost:3000/auth/callback`
 - Your production origin `/auth/callback`
 
+## Cursor (agents, skills, rules)
+
+Project subagents, skills, and rules live under `.cursor/`. See [.cursor/README.md](.cursor/README.md) for how to invoke them.
+
 ## Scripts
 
 - `npm run dev` — development server

@@ -1,6 +1,5 @@
 "use client";
 
-import { formatDistanceToNow } from "date-fns";
 import { LayoutGridIcon, TableIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -28,6 +27,7 @@ export type DashboardResume = {
   title: string;
   templateId: string;
   updatedAt: string;
+  updatedLabel: string;
 };
 
 const FAMILY_FILTERS = ["all", ...TEMPLATE_FAMILIES] as const;
@@ -97,6 +97,7 @@ export function ResumeList({ resumes }: { resumes: DashboardResume[] }) {
                 title={resume.title}
                 templateId={resume.templateId}
                 updatedAt={resume.updatedAt}
+                updatedLabel={resume.updatedLabel}
               />
             </li>
           ))}
@@ -147,9 +148,7 @@ function ResumeTable({ resumes }: { resumes: DashboardResume[] }) {
                 </Badge>
               </TableCell>
               <TableCell className="text-muted-foreground">
-                {formatDistanceToNow(new Date(resume.updatedAt), {
-                  addSuffix: true,
-                })}
+                <time dateTime={resume.updatedAt}>{resume.updatedLabel}</time>
               </TableCell>
               <TableCell className="whitespace-normal">
                 <ResumeActions id={resume.id} title={resume.title} />

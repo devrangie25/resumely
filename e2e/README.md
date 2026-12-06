@@ -19,3 +19,13 @@ npx playwright install chromium
 - `npm run test:e2e:report` — open the HTML report.
 
 Public smoke tests run without Supabase. Authenticated tests skip automatically when dev login is disabled.
+
+## Template layout audit
+
+`e2e/template-layout-audit.spec.ts` registers a fresh account, seeds **all 22 templates** with full multipage fixture data (same content as `scripts/seed-multipage-resumes.mts`), then for each template captures the **preview** screenshot and **downloads a PDF** under `test-results/template-audit/`. A markdown summary is written to `test-results/template-audit/report.md`.
+
+```bash
+npm run test:e2e -- e2e/template-layout-audit.spec.ts
+```
+
+Requires local Supabase (`npx supabase start`) and `.env.local` pointed at it. This spec is slow (~several minutes) because it generates 22 PDFs in the browser.

@@ -1,3 +1,5 @@
+import { formatDistanceToNow } from "date-fns";
+
 import { AppHeader } from "@/components/app-header";
 import { CreateResumeButton } from "@/components/dashboard/create-resume-button";
 import { ResumeList } from "@/components/dashboard/resume-list";
@@ -38,6 +40,9 @@ export default async function DashboardPage() {
               title: resume.title,
               templateId: resume.template_id,
               updatedAt: resume.updated_at,
+              updatedLabel: formatDistanceToNow(new Date(resume.updated_at), {
+                addSuffix: true,
+              }),
             }))}
           />
         ) : (

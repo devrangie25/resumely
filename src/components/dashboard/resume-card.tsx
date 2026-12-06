@@ -1,7 +1,5 @@
 "use client";
 
-import { formatDistanceToNow } from "date-fns";
-
 import { ResumeActions } from "@/components/dashboard/resume-actions";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -19,6 +17,7 @@ type ResumeCardProps = {
   title: string;
   templateId: string;
   updatedAt: string;
+  updatedLabel: string;
 };
 
 export function ResumeCard({
@@ -26,6 +25,7 @@ export function ResumeCard({
   title,
   templateId,
   updatedAt,
+  updatedLabel,
 }: ResumeCardProps) {
   const templateLabel = getTemplateDisplayLabel(templateId);
 
@@ -34,7 +34,7 @@ export function ResumeCard({
       <CardHeader>
         <CardTitle className="truncate">{title}</CardTitle>
         <CardDescription>
-          Updated {formatDistanceToNow(new Date(updatedAt), { addSuffix: true })}
+          Updated <time dateTime={updatedAt}>{updatedLabel}</time>
         </CardDescription>
       </CardHeader>
       <CardContent>
