@@ -118,7 +118,7 @@ test.describe("template layout audit", () => {
       return;
     }
 
-    const { email, userId, via } = auth;
+    const { email, password, userId, via } = auth;
 
     if (via === "register") {
       await expect(
@@ -126,7 +126,10 @@ test.describe("template layout audit", () => {
       ).toBeVisible();
     }
 
-    const seeded = await seedAllTemplateResumesForUser(userId);
+    const seeded = await seedAllTemplateResumesForUser(userId, {
+      email,
+      password,
+    });
     expect(seeded).toHaveLength(TEMPLATE_IDS.length);
 
     await page.reload();

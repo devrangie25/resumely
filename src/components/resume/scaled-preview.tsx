@@ -1,4 +1,5 @@
 import { ResumePreview } from "@/components/resume/resume-preview";
+import { PAGE_HEIGHT_MM, PAGE_WIDTH_MM } from "@/lib/resume/layout";
 import type { ResumeContent, TemplateId } from "@/lib/resume/schema";
 
 export function ScaledPreview({
@@ -14,8 +15,8 @@ export function ScaledPreview({
     <div
       className="overflow-hidden shadow-lg ring-1 ring-border"
       style={{
-        width: `calc(210mm * ${scale})`,
-        height: `calc(297mm * ${scale})`,
+        width: `calc(${PAGE_WIDTH_MM}mm * ${scale})`,
+        height: `calc(${PAGE_HEIGHT_MM}mm * ${scale})`,
       }}
     >
       <div

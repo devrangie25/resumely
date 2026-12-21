@@ -30,6 +30,7 @@ import {
   resolveTheme,
   skillBarWidth,
 } from "@/lib/resume/theme";
+import { pageMinHeightClass, sectionGapClass } from "@/lib/resume/layout";
 import { getVisibleSections } from "@/lib/resume/visibility";
 import { cn } from "@/lib/utils";
 
@@ -100,7 +101,7 @@ function ContactList({
           <li
             key={item.kind}
             className={cn(
-              "flex items-start gap-1.5 break-words",
+              "flex min-w-0 items-start gap-1.5 break-words",
               compact ? "text-[10px]" : "text-[10.5px]",
             )}
           >
@@ -108,7 +109,7 @@ function ContactList({
               className="mt-0.5 size-3 shrink-0"
               style={iconColor ? { color: iconColor } : undefined}
             />
-            <span>{item.value}</span>
+            <span className="min-w-0 break-words">{item.value}</span>
           </li>
         );
       })}
@@ -116,40 +117,68 @@ function ContactList({
   );
 }
 
+function ExperienceEntry({
+  item,
+  companyColor,
+  asBlock = true,
+}: {
+  item: ResumeContent["experience"][number];
+  companyColor: string;
+  asBlock?: boolean;
+}) {
+  return (
+    <div {...(asBlock ? { "data-resume-block": "" } : {})}>
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="min-w-0 font-semibold text-zinc-900">{item.title}</p>
+        <p className="shrink-0 text-[10px] text-zinc-500">
+          {dateRange(item.startDate, item.endDate, item.current)}
+        </p>
+      </div>
+      <p style={{ color: companyColor }}>
+        {joinNonEmpty([item.company, item.location])}
+      </p>
+      <BulletList items={item.bullets} />
+    </div>
+  );
+}
+
 function ExperienceBlock({
   content,
   companyColor,
+  fromIndex = 0,
 }: {
   content: ResumeContent;
   companyColor: string;
+  fromIndex?: number;
 }) {
+  const items = content.experience.slice(fromIndex);
+  if (!items.length) return null;
+
   return (
-    <div className="space-y-3.5">
-      {content.experience.map((item) => (
-        <div key={item.id} data-resume-block="">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="font-semibold text-zinc-900">{item.title}</p>
-            <p className="shrink-0 text-[10px] text-zinc-500">
-              {dateRange(item.startDate, item.endDate, item.current)}
-            </p>
-          </div>
-          <p style={{ color: companyColor }}>
-            {joinNonEmpty([item.company, item.location])}
-          </p>
-          <BulletList items={item.bullets} />
-        </div>
+    <div className={fromIndex > 0 ? "mt-3.5 space-y-3.5" : "space-y-3.5"}>
+      {items.map((item) => (
+        <ExperienceEntry key={item.id} item={item} companyColor={companyColor} />
       ))}
     </div>
   );
 }
 
-function EducationBlock({ content }: { content: ResumeContent }) {
+function EducationBlock({
+  content,
+  fromIndex = 0,
+}: {
+  content: ResumeContent;
+  fromIndex?: number;
+}) {
+  const items = content.education.slice(fromIndex);
+  if (!items.length) return null;
+
   return (
-    <div className="space-y-2.5">
-      {content.education.map((item) => (
+    <div className={fromIndex > 0 ? "mt-2.5 space-y-2.5" : "space-y-2.5"}>
+      {items.map((item) => (
         <div key={item.id} data-resume-block="">
           <div className="flex items-baseline justify-between gap-3">
-            <p className="font-semibold text-zinc-900">{item.school}</p>
+            <p className="min-w-0 font-semibold text-zinc-900">{item.school}</p>
             <p className="shrink-0 text-[10px] text-zinc-500">
               {dateRange(item.startDate, item.endDate)}
             </p>
@@ -165,13 +194,18 @@ function EducationBlock({ content }: { content: ResumeContent }) {
 function ProjectBlock({
   content,
   companyColor,
+  fromIndex = 0,
 }: {
   content: ResumeContent;
   companyColor: string;
+  fromIndex?: number;
 }) {
+  const items = content.projects.slice(fromIndex);
+  if (!items.length) return null;
+
   return (
-    <div className="space-y-2.5">
-      {content.projects.map((item) => (
+    <div className={fromIndex > 0 ? "mt-2.5 space-y-2.5" : "space-y-2.5"}>
+      {items.map((item) => (
         <div key={item.id} data-resume-block="">
           <p className="font-semibold text-zinc-900">{item.name}</p>
           {item.url ? (
@@ -187,31 +221,153 @@ function ProjectBlock({
   );
 }
 
-function AwardsBlock({ content }: { content: ResumeContent }) {
-  return (
-    <>
-      {content.awards.map((item) => (
-        <p key={item.id} data-resume-block="" className="mb-1.5">
+function MainSectionLead({
+  section,
+  content,
+  company,
+}: {
+  section: SectionId;
+  content: ResumeContent;
+  company: string;
+}) {
+  switch (section) {
+    case "summary":
+      return content.summary ? <p>{content.summary}</p> : null;
+    case "experience":
+      return content.experience[0] ? (
+        <ExperienceEntry item={content.experience[0]} companyColor={company} asBlock={false} />
+      ) : null;
+    case "education":
+      return content.education[0] ? (
+        <div>
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="min-w-0 font-semibold text-zinc-900">
+              {content.education[0].school}
+            </p>
+            <p className="shrink-0 text-[10px] text-zinc-500">
+              {dateRange(
+                content.education[0].startDate,
+                content.education[0].endDate,
+              )}
+            </p>
+          </div>
+          <p>
+            {joinNonEmpty([
+              content.education[0].degree,
+              content.education[0].field,
+              content.education[0].location,
+            ])}
+          </p>
+          {content.education[0].details ? (
+            <p>{content.education[0].details}</p>
+          ) : null}
+        </div>
+      ) : null;
+    case "projects": {
+      const item = content.projects[0];
+      if (!item) return null;
+      return (
+        <div>
+          <p className="font-semibold text-zinc-900">{item.name}</p>
+          {item.url ? (
+            <p className="text-[10.5px]" style={{ color: company }}>
+              {item.url}
+            </p>
+          ) : null}
+          {item.description ? <p>{item.description}</p> : null}
+          <BulletList items={item.bullets} />
+        </div>
+      );
+    }
+    case "awards": {
+      const item = content.awards[0];
+      if (!item) return null;
+      return (
+        <p>
           <span className="font-semibold">{item.title}</span>
           {item.issuer ? ` — ${item.issuer}` : ""}
           {item.date ? ` (${item.date})` : ""}
           {item.description ? `. ${item.description}` : ""}
         </p>
-      ))}
-    </>
-  );
-}
-
-function ReferencesBlock({ content }: { content: ResumeContent }) {
-  return (
-    <>
-      {content.references.map((item) => (
-        <p key={item.id} data-resume-block="" className="mb-1.5">
+      );
+    }
+    case "references": {
+      const item = content.references[0];
+      if (!item) return null;
+      return (
+        <p>
           {joinNonEmpty([item.name, item.title, item.company, item.email, item.phone])}
         </p>
-      ))}
-    </>
-  );
+      );
+    }
+    case "skills":
+    case "languages":
+    case "certifications":
+      return null;
+    default: {
+      const _exhaustive: never = section;
+      return _exhaustive;
+    }
+  }
+}
+
+function MainSectionTail({
+  section,
+  content,
+  company,
+}: {
+  section: SectionId;
+  content: ResumeContent;
+  company: string;
+}) {
+  switch (section) {
+    case "experience":
+      return <ExperienceBlock content={content} companyColor={company} fromIndex={1} />;
+    case "education":
+      return <EducationBlock content={content} fromIndex={1} />;
+    case "projects":
+      return (
+        <ProjectBlock content={content} companyColor={company} fromIndex={1} />
+      );
+    case "awards":
+      return (
+        <>
+          {content.awards.slice(1).map((item) => (
+            <p key={item.id} data-resume-block="" className="mb-1.5">
+              <span className="font-semibold">{item.title}</span>
+              {item.issuer ? ` — ${item.issuer}` : ""}
+              {item.date ? ` (${item.date})` : ""}
+              {item.description ? `. ${item.description}` : ""}
+            </p>
+          ))}
+        </>
+      );
+    case "references":
+      return (
+        <>
+          {content.references.slice(1).map((item) => (
+            <p key={item.id} data-resume-block="" className="mb-1.5">
+              {joinNonEmpty([
+                item.name,
+                item.title,
+                item.company,
+                item.email,
+                item.phone,
+              ])}
+            </p>
+          ))}
+        </>
+      );
+    case "summary":
+    case "skills":
+    case "languages":
+    case "certifications":
+      return null;
+    default: {
+      const _exhaustive: never = section;
+      return _exhaustive;
+    }
+  }
 }
 
 function MainBody({
@@ -229,42 +385,18 @@ function MainBody({
 }) {
   return (
     <>
-      {sections.includes("summary") ? (
-        <section data-resume-block="" className="mt-4 first:mt-0">
-          <Heading id="summary" color={heading} style={headingStyle} />
-          <p>{content.summary}</p>
+      {sections.map((section, index) => (
+        <section
+          key={section}
+          className={cn(sectionGapClass, index === 0 && "mt-0")}
+        >
+          <div data-resume-block="">
+            <Heading id={section} color={heading} style={headingStyle} />
+            <MainSectionLead section={section} content={content} company={company} />
+          </div>
+          <MainSectionTail section={section} content={content} company={company} />
         </section>
-      ) : null}
-      {sections.includes("experience") ? (
-        <section data-resume-block="" className="mt-4 first:mt-0">
-          <Heading id="experience" color={heading} style={headingStyle} />
-          <ExperienceBlock content={content} companyColor={company} />
-        </section>
-      ) : null}
-      {sections.includes("education") ? (
-        <section data-resume-block="" className="mt-4 first:mt-0">
-          <Heading id="education" color={heading} style={headingStyle} />
-          <EducationBlock content={content} />
-        </section>
-      ) : null}
-      {sections.includes("projects") ? (
-        <section data-resume-block="" className="mt-4 first:mt-0">
-          <Heading id="projects" color={heading} style={headingStyle} />
-          <ProjectBlock content={content} companyColor={company} />
-        </section>
-      ) : null}
-      {sections.includes("awards") ? (
-        <section data-resume-block="" className="mt-4 first:mt-0">
-          <Heading id="awards" color={heading} style={headingStyle} />
-          <AwardsBlock content={content} />
-        </section>
-      ) : null}
-      {sections.includes("references") ? (
-        <section data-resume-block="" className="mt-4 first:mt-0">
-          <Heading id="references" color={heading} style={headingStyle} />
-          <ReferencesBlock content={content} />
-        </section>
-      ) : null}
+      ))}
     </>
   );
 }
@@ -376,7 +508,9 @@ function ProfileAside({
   const light = theme.modernLayout === "light-sidebar";
   return (
     <aside
-      className="px-5 py-8"
+      data-resume-sidebar=""
+      data-resume-sidebar-full=""
+      className="min-w-0 px-5 py-8"
       style={{ backgroundColor: theme.sidebar, color: theme.sidebarText }}
     >
       {photoUrl ? (
@@ -444,7 +578,7 @@ function SidebarMeta({
   return (
     <>
       {sections.includes("skills") ? (
-        <div data-resume-block="" className="mt-7">
+        <div data-resume-block="" className={sectionGapClass}>
           <h2
             className="mb-2 text-[10px] font-semibold tracking-[0.18em] uppercase"
             style={{ color: headingColor }}
@@ -455,7 +589,7 @@ function SidebarMeta({
         </div>
       ) : null}
       {sections.includes("languages") ? (
-        <div data-resume-block="" className="mt-7">
+        <div data-resume-block="" className={sectionGapClass}>
           <h2
             className="mb-2 text-[10px] font-semibold tracking-[0.18em] uppercase"
             style={{ color: headingColor }}
@@ -470,7 +604,7 @@ function SidebarMeta({
         </div>
       ) : null}
       {sections.includes("certifications") ? (
-        <div data-resume-block="" className="mt-7">
+        <div data-resume-block="" className={sectionGapClass}>
           <h2
             className="mb-2 text-[10px] font-semibold tracking-[0.18em] uppercase"
             style={{ color: headingColor }}
@@ -479,7 +613,7 @@ function SidebarMeta({
           </h2>
           <ul className="space-y-2 text-[10.5px]">
             {content.certifications.map((item) => (
-              <li key={item.id}>
+              <li key={item.id} data-resume-block="">
                 <p className={cn("font-medium", dark && "text-white")}>{item.name}</p>
                 <p className={dark ? "opacity-80" : "text-zinc-500"}>
                   {joinNonEmpty([item.issuer, item.date])}
@@ -516,7 +650,12 @@ export function ModernTemplate({
 
   if (theme.modernLayout === "banner") {
     return (
-      <article className="min-h-[297mm] font-sans text-[11px] leading-relaxed text-zinc-800">
+      <article
+        className={cn(
+          pageMinHeightClass,
+          "font-sans text-[11px] leading-relaxed text-zinc-800",
+        )}
+      >
         <header
           data-resume-block=""
           className="flex items-center gap-5 px-8 py-7"
@@ -557,7 +696,7 @@ export function ModernTemplate({
               headingStyle="bar"
             />
           </div>
-          <aside>
+          <aside className="min-w-0">
             <SidebarMeta
               content={content}
               sections={sidebarSections}
@@ -572,7 +711,12 @@ export function ModernTemplate({
 
   if (theme.modernLayout === "rail") {
     return (
-      <article className="flex min-h-[297mm] font-sans text-[11px] leading-relaxed text-zinc-800">
+      <article
+        className={cn(
+          pageMinHeightClass,
+          "flex font-sans text-[11px] leading-relaxed text-zinc-800",
+        )}
+      >
         <div className="w-2.5 shrink-0" style={{ backgroundColor: theme.sidebar }} />
         <div className="flex-1 px-8 py-8">
           <header data-resume-block="" className="mb-6 flex items-start gap-5">
@@ -584,7 +728,7 @@ export function ModernTemplate({
                 className="size-20 shrink-0 ring-2"
                 />
             ) : null}
-            <div>
+            <div className="min-w-0 flex-1">
               <h1 className="text-[24px] leading-tight font-semibold tracking-tight text-zinc-950">
                 {content.personal.fullName || "Your Name"}
               </h1>
@@ -608,22 +752,37 @@ export function ModernTemplate({
             headingStyle={headingLook}
           />
           {sidebarSections.includes("skills") ? (
-            <section data-resume-block="" className="mt-4">
-              <Heading id="skills" color={theme.heading} style={headingLook} />
-              <SkillBlock content={content} theme={theme} color={theme.heading} />
+            <section className={sectionGapClass}>
+              <div data-resume-block="">
+                <Heading id="skills" color={theme.heading} style={headingLook} />
+                <SkillBlock content={content} theme={theme} color={theme.heading} />
+              </div>
             </section>
           ) : null}
           {sidebarSections.includes("languages") ? (
-            <section data-resume-block="" className="mt-4">
-              <Heading id="languages" color={theme.heading} style={headingLook} />
-              <LanguageBlock content={content} />
+            <section className={sectionGapClass}>
+              <div data-resume-block="">
+                <Heading id="languages" color={theme.heading} style={headingLook} />
+                <LanguageBlock content={content} />
+              </div>
             </section>
           ) : null}
           {sidebarSections.includes("certifications") ? (
-            <section data-resume-block="" className="mt-4">
-              <Heading id="certifications" color={theme.heading} style={headingLook} />
-              {content.certifications.map((item) => (
-                <p key={item.id} className="mb-1">
+            <section className={sectionGapClass}>
+              <div data-resume-block="">
+                <Heading id="certifications" color={theme.heading} style={headingLook} />
+                {content.certifications[0] ? (
+                  <p className="mb-1">
+                    {joinNonEmpty([
+                      content.certifications[0].name,
+                      content.certifications[0].issuer,
+                      content.certifications[0].date,
+                    ])}
+                  </p>
+                ) : null}
+              </div>
+              {content.certifications.slice(1).map((item) => (
+                <p key={item.id} data-resume-block="" className="mb-1">
                   {joinNonEmpty([item.name, item.issuer, item.date])}
                 </p>
               ))}
@@ -818,13 +977,14 @@ export function ModernTemplate({
 
   return (
     <article
+      data-resume-stretch-rows="1fr"
       className={cn(
         "grid min-h-[297mm] font-sans text-[11px] leading-relaxed text-zinc-800",
         right ? "grid-cols-[1fr_72mm]" : "grid-cols-[72mm_1fr]",
       )}
     >
       {right ? null : aside}
-      <div className="bg-white px-7 py-8">
+      <div className="min-w-0 bg-white px-7 py-8">
         {right ? (
           <header data-resume-block="" className="mb-5">
             <h1 className="text-[26px] leading-tight font-semibold tracking-tight text-zinc-950">

@@ -5,6 +5,11 @@ import { useLayoutEffect, useRef } from "react";
 import { ClassicTemplate } from "@/components/resume/templates/classic";
 import { MinimalTemplate } from "@/components/resume/templates/minimal";
 import { ModernTemplate } from "@/components/resume/templates/modern";
+import {
+  pageMinHeightClass,
+  pageWidthClass,
+  sheetPaddingClass,
+} from "@/lib/resume/layout";
 import { paginateResume } from "@/lib/resume/page-breaks";
 import {
   getTemplateFamily,
@@ -66,9 +71,11 @@ export function ResumePreview({
       data-resume-sheet=""
       data-resume-family={family}
       className={cn(
-        "w-[210mm] min-h-[297mm] text-zinc-900",
+        pageWidthClass,
+        pageMinHeightClass,
+        "text-zinc-900",
         chrome && "shadow-lg ring-1 ring-border",
-        theme.fullBleed ? "p-0" : "px-10 py-10",
+        theme.fullBleed ? "p-0" : sheetPaddingClass,
         className,
       )}
       style={{ backgroundColor: theme.pageBg }}

@@ -1,5 +1,4 @@
-const PAGE_PAD_TOP = 40;
-const PAGE_PAD_BOTTOM = 40;
+import { PAGE_PAD_BOTTOM, PAGE_PAD_TOP } from "@/lib/resume/layout";
 
 function isModern(root: HTMLElement) {
   return root.dataset.resumeFamily === "modern";
@@ -14,13 +13,13 @@ function readSheetPadding(root: HTMLElement) {
 }
 
 /** Page 1 uses sheet padding; continuation pages use the same inset (or PAGE_PAD_TOP when full bleed). */
-function padTopForPage(page: number, root: HTMLElement) {
+export function padTopForPage(page: number, root: HTMLElement) {
   const { top } = readSheetPadding(root);
   if (page === 0) return top;
   return top || PAGE_PAD_TOP;
 }
 
-function padBottomForPage(_page: number) {
+function padBottomForPage() {
   return PAGE_PAD_BOTTOM;
 }
 
@@ -168,7 +167,7 @@ function enforceContinuationBottomSpacing(
       const bottom = top + height;
       const startPage = Math.floor(Math.max(top, 0) / pageHeight);
       if (startPage >= pages - 1) continue;
-      const padBottom = padBottomForPage(startPage);
+      const padBottom = padBottomForPage();
       const limit = (startPage + 1) * pageHeight - padBottom;
       if (bottom <= limit + 1) continue;
 
@@ -201,7 +200,7 @@ function pieceThatCrosses(
     const bottom = top + height;
     const page = Math.floor(Math.max(top, 0) / pageHeight);
     const padTop = padTopForPage(page, root);
-    const padBottom = padBottomForPage(page);
+    const padBottom = padBottomForPage();
     const usable = pageHeight - padTop - padBottom;
     const limit = (page + 1) * pageHeight - padBottom;
     if (bottom <= limit + 1) continue;
@@ -253,10 +252,20 @@ function paintPageMargins(
   const { top: rootPadTop } = readSheetPadding(root);
   const padBottom = PAGE_PAD_BOTTOM;
   const maskHeight = pages * pageHeight;
-  root.querySelectorAll("aside, article > div").forEach((node) => {
-    if (!(node instanceof HTMLElement)) return;
+  const sidebarCandidates = [
+    ...root.querySelectorAll<HTMLElement>("[data-resume-sidebar-full], [data-resume-sidebar]"),
+    ...root.querySelectorAll<HTMLElement>("aside, article > div"),
+  ];
+  const painted = new Set<HTMLElement>();
+
+  sidebarCandidates.forEach((node) => {
+    if (painted.has(node)) return;
+    painted.add(node);
+    const tagged =
+      node.hasAttribute("data-resume-sidebar-full") ||
+      node.hasAttribute("data-resume-sidebar");
     const height = heightOf(node, scale);
-    if (height < pageHeight * 0.75) return;
+    if (!tagged && height < pageHeight * 0.75) return;
     const bg = getComputedStyle(node).backgroundColor;
     if (!bg || bg === "transparent" || bg === "rgba(0, 0, 0, 0)" || sameColor(bg, pageBg)) {
       return;
@@ -317,7 +326,7 @@ export function paginateResume(root: HTMLElement, pageHeight: number) {
       const bottom = top + height;
       const startPage = Math.floor(Math.max(top, 0) / pageHeight);
       const padTop = padTopForPage(startPage, root);
-      const padBottom = padBottomForPage(startPage);
+      const padBottom = padBottomForPage();
       const limit = (startPage + 1) * pageHeight - padBottom;
       const usable = pageHeight - padTop - padBottom;
       const pageStart = startPage * pageHeight;
@@ -334,7 +343,7 @@ export function paginateResume(root: HTMLElement, pageHeight: number) {
         const targetHeight = heightOf(piece, scaleNow);
         const piecePage = Math.floor(Math.max(targetTop, 0) / pageHeight);
         const piecePadTop = padTopForPage(piecePage, root);
-        const piecePadBottom = padBottomForPage(piecePage);
+        const piecePadBottom = padBottomForPage();
         const pieceUsable = pageHeight - piecePadTop - piecePadBottom;
         if (targetHeight > pieceUsable) continue;
         const pieceLimit = (piecePage + 1) * pageHeight - piecePadBottom;

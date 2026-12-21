@@ -20,6 +20,18 @@ npx playwright install chromium
 
 Public smoke tests run without Supabase. Authenticated tests skip automatically when dev login is disabled.
 
+## Resume lifecycle
+
+`e2e/resume-lifecycle.spec.ts` covers create/edit, sparse and multipage content, template family switching, preview page labels vs PDF page count, and PDF integrity checks (`%PDF`, size &gt; 5 KB). Requires local Supabase (or dev login with `pages@resumely.local` when registration is unavailable).
+
+```bash
+npm run test:e2e -- e2e/resume-lifecycle.spec.ts
+```
+
+If `next dev` is already on port 3000, use `PLAYWRIGHT_SKIP_WEBSERVER=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000` to avoid a second dev server.
+
+Seed helpers (`seed-resume.ts`, `seed-template-resumes.ts`) sign in via `supabase-as-user.ts` so inserts respect RLS.
+
 ## Template layout audit
 
 `e2e/template-layout-audit.spec.ts` registers a fresh account, seeds **all 22 templates** with full multipage fixture data (same content as `scripts/seed-multipage-resumes.mts`), then for each template captures the **preview** screenshot and **downloads a PDF** under `test-results/template-audit/`. A markdown summary is written to `test-results/template-audit/report.md`.

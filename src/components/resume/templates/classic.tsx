@@ -11,6 +11,7 @@ import {
   type SectionId,
   type TemplateId,
 } from "@/lib/resume/schema";
+import { sectionGapClass } from "@/lib/resume/layout";
 import { resolveTheme } from "@/lib/resume/theme";
 import { getVisibleSections } from "@/lib/resume/visibility";
 import { cn } from "@/lib/utils";
@@ -242,6 +243,10 @@ function SectionBody({
           ))}
         </div>
       );
+    default: {
+      const _exhaustive: never = section;
+      return _exhaustive;
+    }
   }
 }
 
@@ -257,7 +262,7 @@ export function ClassicTemplate({
   const contacts = contactItems(content);
   const compact = theme.classicLayout === "timeline";
   const spacious = theme.classicLayout === "academic";
-  const gap = spacious ? "mt-6" : compact ? "mt-3.5" : "mt-4";
+  const gap = spacious ? "mt-6" : compact ? "mt-3.5" : sectionGapClass;
 
   const body = sections.map((section) => (
     <section key={section} data-resume-block="" className={gap}>

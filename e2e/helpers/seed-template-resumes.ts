@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 
 import { allTemplateResumeSeeds } from "../fixtures/all-template-resumes";
 import { supabasePublicEnv } from "./load-env";
+import { supabaseAsUser, type UserCredentials } from "./supabase-as-user";
 
 export type SeededResume = {
   id: string;
@@ -11,13 +12,9 @@ export type SeededResume = {
 
 export async function seedAllTemplateResumesForUser(
   userId: string,
+  credentials: UserCredentials,
 ): Promise<SeededResume[]> {
-  const { url, key, ready } = supabasePublicEnv();
-  if (!ready || !url || !key) {
-    throw new Error("Supabase env missing in .env.local");
-  }
-
-  const supabase = createClient(url, key);
+  const supabase = await supabaseAsUser(credentials);
   const seeds = allTemplateResumeSeeds();
 
   const { error: deleteError } = await supabase
