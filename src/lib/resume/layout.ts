@@ -6,6 +6,10 @@ export const SHEET_PADDING_PX = 40;
 export const PAGE_PAD_TOP = SHEET_PADDING_PX;
 export const PAGE_PAD_BOTTOM = SHEET_PADDING_PX;
 
+/** Full-bleed templates: side panels bleed; each page slice keeps vertical breathing room (≈ `py-8`). */
+export const FULL_BLEED_CONTINUATION_PAD_TOP = 32;
+export const FULL_BLEED_CONTINUATION_PAD_BOTTOM = 32;
+
 export const sheetPaddingClass = "px-10 py-10";
 export const pageWidthClass = "w-[210mm]";
 export const pageMinHeightClass = "min-h-[297mm]";

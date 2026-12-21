@@ -70,6 +70,7 @@ export function ResumePreview({
       ref={sheetRef}
       data-resume-sheet=""
       data-resume-family={family}
+      data-resume-full-bleed={theme.fullBleed ? "true" : undefined}
       className={cn(
         pageWidthClass,
         pageMinHeightClass,

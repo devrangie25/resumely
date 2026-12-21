@@ -1,7 +1,27 @@
-import { PAGE_PAD_BOTTOM, PAGE_PAD_TOP } from "@/lib/resume/layout";
+import {
+  FULL_BLEED_CONTINUATION_PAD_BOTTOM,
+  FULL_BLEED_CONTINUATION_PAD_TOP,
+  PAGE_PAD_BOTTOM,
+  PAGE_PAD_TOP,
+} from "@/lib/resume/layout";
 
 function isModern(root: HTMLElement) {
   return root.dataset.resumeFamily === "modern";
+}
+
+function isFullBleedSheet(root: HTMLElement) {
+  return root.dataset.resumeFullBleed === "true";
+}
+
+/** Minimal full-bleed rails use slightly tighter vertical slice insets than Modern. */
+function fullBleedInsets(root: HTMLElement) {
+  if (root.dataset.resumeFamily === "minimal") {
+    return { top: 24, bottom: 24 };
+  }
+  return {
+    top: FULL_BLEED_CONTINUATION_PAD_TOP,
+    bottom: FULL_BLEED_CONTINUATION_PAD_BOTTOM,
+  };
 }
 
 function readSheetPadding(root: HTMLElement) {
@@ -14,12 +34,19 @@ function readSheetPadding(root: HTMLElement) {
 
 /** Page 1 uses sheet padding; continuation pages use the same inset (or PAGE_PAD_TOP when full bleed). */
 export function padTopForPage(page: number, root: HTMLElement) {
+  if (isFullBleedSheet(root)) {
+    const { top } = fullBleedInsets(root);
+    return readSheetPadding(root).top + (page === 0 ? 0 : top);
+  }
   const { top } = readSheetPadding(root);
   if (page === 0) return top;
   return top || PAGE_PAD_TOP;
 }
 
-function padBottomForPage() {
+function padBottomForPage(root: HTMLElement, page = 0) {
+  if (isFullBleedSheet(root)) {
+    return fullBleedInsets(root).bottom;
+  }
   return PAGE_PAD_BOTTOM;
 }
 
@@ -167,7 +194,7 @@ function enforceContinuationBottomSpacing(
       const bottom = top + height;
       const startPage = Math.floor(Math.max(top, 0) / pageHeight);
       if (startPage >= pages - 1) continue;
-      const padBottom = padBottomForPage();
+      const padBottom = padBottomForPage(root, startPage);
       const limit = (startPage + 1) * pageHeight - padBottom;
       if (bottom <= limit + 1) continue;
 
@@ -200,7 +227,7 @@ function pieceThatCrosses(
     const bottom = top + height;
     const page = Math.floor(Math.max(top, 0) / pageHeight);
     const padTop = padTopForPage(page, root);
-    const padBottom = padBottomForPage();
+    const padBottom = padBottomForPage(root, page);
     const usable = pageHeight - padTop - padBottom;
     const limit = (page + 1) * pageHeight - padBottom;
     if (bottom <= limit + 1) continue;
@@ -225,6 +252,7 @@ function sidebarMarginBackground(
   padBottom: number,
   bg: string,
   lastSidebarPage: number,
+  fullBleed: boolean,
 ) {
   const stops: string[] = [];
   for (let page = 0; page < pages; page += 1) {
@@ -232,6 +260,10 @@ function sidebarMarginBackground(
     const end = start + pageHeight;
     if (page > lastSidebarPage) {
       stops.push(`transparent ${start}px`, `transparent ${end}px`);
+      continue;
+    }
+    if (fullBleed) {
+      stops.push(`${bg} ${start}px`, `${bg} ${end}px`);
       continue;
     }
     const topPad = page === 0 ? rootPadTop : PAGE_PAD_TOP;
@@ -255,6 +287,49 @@ function leavesInSubtree(rootEl: HTMLElement) {
 
 function pageIndex(top: number, pageHeight: number) {
   return Math.floor(Math.max(top, 0) / pageHeight);
+}
+
+const SECTION_GAP_TARGET_PX = 24;
+const MAX_SECTION_GAP_PX = 40;
+
+function resumeSections(root: HTMLElement) {
+  return [...root.querySelectorAll<HTMLElement>("section[data-resume-block]")].filter(
+    (section) => section.querySelector("h2, h3"),
+  );
+}
+
+function subtreeBottom(section: HTMLElement, root: HTMLElement, scale: number) {
+  const leaves = leavesInSubtree(section);
+  if (!leaves.length) {
+    const top = topWithin(section, root, scale);
+    return top + heightOf(section, scale);
+  }
+  const last = leaves[leaves.length - 1];
+  return topWithin(last, root, scale) + heightOf(last, scale);
+}
+
+function collapseExcessiveSectionSpacing(
+  root: HTMLElement,
+  pageHeight: number,
+): boolean {
+  const scale = scaleOf(root);
+  const sections = resumeSections(root);
+  for (let index = 1; index < sections.length; index += 1) {
+    const previous = sections[index - 1];
+    const next = sections[index];
+    const previousBottom = subtreeBottom(previous, root, scale);
+    const heading = next.querySelector("h2, h3");
+    if (!(heading instanceof HTMLElement)) continue;
+    const headingTop = topWithin(heading, root, scale);
+    if (pageIndex(previousBottom, pageHeight) !== pageIndex(headingTop, pageHeight)) {
+      continue;
+    }
+    const gap = headingTop - previousBottom;
+    if (gap <= MAX_SECTION_GAP_PX) continue;
+    pullUp(heading, gap - SECTION_GAP_TARGET_PX);
+    return true;
+  }
+  return false;
 }
 
 /** Move section headings onto the same page as their first content block. */
@@ -285,13 +360,50 @@ function keepHeadingsWithFirstContent(
   return false;
 }
 
+function alignHeadingWithBodyInset(
+  root: HTMLElement,
+  pageHeight: number,
+): boolean {
+  const scale = scaleOf(root);
+  const maxBodyGap = 36;
+
+  for (const heading of root.querySelectorAll("h2, h3")) {
+    if (!(heading instanceof HTMLElement)) continue;
+    const section = heading.closest<HTMLElement>("[data-resume-block]");
+    if (!section) continue;
+    const leaves = leavesInSubtree(section);
+    if (!leaves.length) continue;
+    const first = leaves[0];
+    const headingTop = topWithin(heading, root, scale);
+    const headingBottom = headingTop + heightOf(heading, scale);
+    const firstTop = topWithin(first, root, scale);
+    const page = pageIndex(firstTop, pageHeight);
+    if (pageIndex(headingTop, pageHeight) !== page) continue;
+
+    const padTop = padTopForPage(page, root);
+    if (padTop > 0) {
+      const minTop = page * pageHeight + padTop;
+      if (headingTop < minTop - 1 && firstTop >= minTop - 2) {
+        pushDown(heading, minTop - headingTop);
+        return true;
+      }
+    }
+
+    const bodyGap = firstTop - headingBottom;
+    if (bodyGap > maxBodyGap) {
+      pullUp(first, bodyGap - 16);
+      return true;
+    }
+  }
+  return false;
+}
+
 /** Do not split a heading across a page boundary. */
 function keepHeadingsOnOnePage(
   root: HTMLElement,
   pageHeight: number,
 ): boolean {
   const scale = scaleOf(root);
-  const padBottom = padBottomForPage();
   for (const heading of root.querySelectorAll("h2, h3")) {
     if (!(heading instanceof HTMLElement)) continue;
     const top = topWithin(heading, root, scale);
@@ -300,6 +412,7 @@ function keepHeadingsOnOnePage(
     const bottom = top + height;
     const page = pageIndex(top, pageHeight);
     const padTop = padTopForPage(page, root);
+    const padBottom = padBottomForPage(root, page);
     const limit = (page + 1) * pageHeight - padBottom;
     const usable = pageHeight - padTop - padBottom;
     if (bottom <= limit + 1 || height > usable) continue;
@@ -319,7 +432,6 @@ function preventOrphanLastLeaf(
   pageHeight: number,
 ): boolean {
   const scale = scaleOf(root);
-  const padBottom = padBottomForPage();
   for (const section of root.querySelectorAll<HTMLElement>("[data-resume-block]")) {
     const leaves = leavesInSubtree(section);
     if (leaves.length < 2) continue;
@@ -333,7 +445,8 @@ function preventOrphanLastLeaf(
     const prevPage = pageIndex(prevTop, pageHeight);
     if (lastPage <= prevPage) continue;
 
-    const prevLimit = (prevPage + 1) * pageHeight - padBottom;
+    const prevLimit =
+      (prevPage + 1) * pageHeight - padBottomForPage(root, prevPage);
     const spaceOnPrev = prevLimit - prevBottom;
     if (lastHeight <= spaceOnPrev - 4) {
       const pull = lastTop - prevBottom - 4;
@@ -371,7 +484,8 @@ function paintPageMargins(
   const scale = scaleOf(root);
   const pageBg = getComputedStyle(root).backgroundColor;
   const { top: rootPadTop } = readSheetPadding(root);
-  const padBottom = PAGE_PAD_BOTTOM;
+  const padBottom = padBottomForPage(root);
+  const fullBleed = isFullBleedSheet(root);
   const maskHeight = pages * pageHeight;
   const sidebarCandidates = [
     ...root.querySelectorAll<HTMLElement>("[data-resume-sidebar-full], [data-resume-sidebar]"),
@@ -407,6 +521,7 @@ function paintPageMargins(
       padBottom,
       bg,
       lastSidebarPage,
+      fullBleed,
     );
     node.style.backgroundRepeat = "no-repeat";
     node.style.backgroundSize = `100% ${maskHeight}px`;
@@ -455,7 +570,7 @@ export function paginateResume(root: HTMLElement, pageHeight: number) {
       const bottom = top + height;
       const startPage = Math.floor(Math.max(top, 0) / pageHeight);
       const padTop = padTopForPage(startPage, root);
-      const padBottom = padBottomForPage();
+      const padBottom = padBottomForPage(root, startPage);
       const limit = (startPage + 1) * pageHeight - padBottom;
       const usable = pageHeight - padTop - padBottom;
       const pageStart = startPage * pageHeight;
@@ -472,7 +587,7 @@ export function paginateResume(root: HTMLElement, pageHeight: number) {
         const targetHeight = heightOf(piece, scaleNow);
         const piecePage = Math.floor(Math.max(targetTop, 0) / pageHeight);
         const piecePadTop = padTopForPage(piecePage, root);
-        const piecePadBottom = padBottomForPage();
+        const piecePadBottom = padBottomForPage(root, piecePage);
         const pieceUsable = pageHeight - piecePadTop - piecePadBottom;
         if (targetHeight > pieceUsable) continue;
         const pieceLimit = (piecePage + 1) * pageHeight - piecePadBottom;
@@ -511,7 +626,12 @@ export function paginateResume(root: HTMLElement, pageHeight: number) {
   pages = Math.max(1, Math.ceil((root.scrollHeight - 1) / pageHeight));
 
   let guardHeadings = 0;
-  while (guardHeadings++ < 24 && keepHeadingsWithFirstContent(root, pageHeight)) {
+  while (
+    guardHeadings++ < 24 &&
+    (keepHeadingsWithFirstContent(root, pageHeight) ||
+      alignHeadingWithBodyInset(root, pageHeight) ||
+      collapseExcessiveSectionSpacing(root, pageHeight))
+  ) {
     // spacing passes can re-separate headings from section bodies
   }
 

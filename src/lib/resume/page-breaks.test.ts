@@ -2,7 +2,12 @@
 
 import { describe, expect, it } from "vitest";
 
-import { PAGE_PAD_TOP, SHEET_PADDING_PX } from "@/lib/resume/layout";
+import {
+  FULL_BLEED_CONTINUATION_PAD_BOTTOM,
+  FULL_BLEED_CONTINUATION_PAD_TOP,
+  PAGE_PAD_TOP,
+  SHEET_PADDING_PX,
+} from "@/lib/resume/layout";
 import { padTopForPage, paginateResume } from "@/lib/resume/page-breaks";
 
 describe("padTopForPage", () => {
@@ -17,6 +22,14 @@ describe("padTopForPage", () => {
   it("falls back to layout padding on continuation pages without inset", () => {
     const root = document.createElement("div");
     expect(padTopForPage(1, root)).toBe(PAGE_PAD_TOP);
+  });
+
+  it("uses continuation inset for full-bleed sheets", () => {
+    const root = document.createElement("div");
+    root.dataset.resumeFullBleed = "true";
+    expect(padTopForPage(0, root)).toBe(0);
+    expect(padTopForPage(2, root)).toBe(FULL_BLEED_CONTINUATION_PAD_TOP);
+    expect(FULL_BLEED_CONTINUATION_PAD_BOTTOM).toBe(32);
   });
 });
 
