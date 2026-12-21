@@ -1,12 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { AuthShell } from "@/components/auth/auth-shell";
 import { RegisterForm } from "@/components/auth/register-form";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata = {
-  title: "Create account · Resumely",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Create a free account",
+  description:
+    "Register for Resumely to save resumes in the cloud, switch devices, and download professional PDFs.",
+  pathname: "/register",
+});
 
 export default function RegisterPage() {
   return (

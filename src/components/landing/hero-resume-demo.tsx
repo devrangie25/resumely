@@ -202,6 +202,7 @@ function HeroResumeDemoStatic() {
           content={content}
           templateId={HERO_DEMO_TEMPLATE}
           scale={scale}
+          decorative
         />
       }
     />
@@ -431,6 +432,7 @@ function HeroResumeDemoAnimated() {
           content={previewContent}
           templateId={HERO_DEMO_TEMPLATE}
           scale={scale}
+          decorative
         />
       }
     />

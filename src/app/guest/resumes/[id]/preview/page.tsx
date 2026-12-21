@@ -1,7 +1,12 @@
 import { GuestPreviewPage } from "@/components/guest/guest-preview-page";
 
-export const metadata = {
-  title: "Preview resume · Resumely",
+import type { Metadata } from "next";
+
+import { privateAppMetadata } from "@/lib/seo/metadata";
+
+export const metadata: Metadata = {
+  title: "Preview resume",
+  ...privateAppMetadata,
 };
 
 export default async function Page({

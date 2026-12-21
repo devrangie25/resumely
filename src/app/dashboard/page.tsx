@@ -1,13 +1,16 @@
 import { formatDistanceToNow } from "date-fns";
+import type { Metadata } from "next";
 
 import { AppHeader } from "@/components/app-header";
 import { CreateResumeButton } from "@/components/dashboard/create-resume-button";
 import { ResumeList } from "@/components/dashboard/resume-list";
 import { GuestMigrationHost } from "@/components/guest/guest-migration-host";
+import { privateAppMetadata } from "@/lib/seo/metadata";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = {
-  title: "Dashboard · Resumely",
+export const metadata: Metadata = {
+  title: "Dashboard",
+  ...privateAppMetadata,
 };
 
 export default async function DashboardPage() {

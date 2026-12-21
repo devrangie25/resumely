@@ -1,7 +1,11 @@
-import { GuestEditPage } from "@/components/guest/guest-edit-page";
+import type { Metadata } from "next";
 
-export const metadata = {
-  title: "Edit resume · Resumely",
+import { GuestEditPage } from "@/components/guest/guest-edit-page";
+import { privateAppMetadata } from "@/lib/seo/metadata";
+
+export const metadata: Metadata = {
+  title: "Edit resume",
+  ...privateAppMetadata,
 };
 
 export default async function Page({

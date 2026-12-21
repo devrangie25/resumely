@@ -16,6 +16,12 @@ import {
 import { sampleResumeContent } from "@/lib/resume/sample";
 import { cn } from "cn";
 
+const FAMILY_LANDING_HREF: Record<TemplateFamily, string> = {
+  minimal: "/resume-templates/minimal",
+  modern: "/resume-templates/modern",
+  classic: "/resume-templates/traditional",
+};
+
 const SHOWCASE: {
   family: TemplateFamily;
   templateId: TemplateId;
@@ -26,19 +32,22 @@ const SHOWCASE: {
     family: "minimal",
     templateId: "minimal",
     label: "Minimal",
-    description: "Clean type hierarchy with calm whitespace — ideal when content should lead.",
+    description:
+      "Clean type hierarchy with calm whitespace — ideal for ATS-friendly, content-first resumes.",
   },
   {
     family: "modern",
     templateId: "modern",
     label: "Modern",
-    description: "Structured sidebar layouts, skill bars, and strong visual rhythm.",
+    description:
+      "Structured sidebar layouts, skill bars, and strong visual rhythm for contemporary roles.",
   },
   {
     family: "classic",
     templateId: "classic",
     label: "Classic",
-    description: "Traditional typography and rules — polished for formal applications.",
+    description:
+      "Traditional typography and rules — polished for formal and executive applications.",
   },
 ];
 
@@ -75,6 +84,7 @@ function TemplateCard({
             content={sampleResumeContent}
             templateId={templateId}
             scale={scale}
+            decorative
           />
         </div>
         <p className="absolute bottom-3 left-3 rounded-full bg-background/90 px-2.5 py-1 text-[11px] font-medium shadow-sm ring-1 ring-border/80">
@@ -86,14 +96,23 @@ function TemplateCard({
         <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">
           {description}
         </p>
-        <Link
-          href="/guest"
-          className={cn(
-            buttonVariants({ variant: "outline", className: "mt-4 w-full" }),
-          )}
-        >
-          Start with {label.toLowerCase()}
-        </Link>
+        <div className="mt-4 flex flex-col gap-2">
+          <Link
+            href={FAMILY_LANDING_HREF[family]}
+            className={cn(buttonVariants({ variant: "outline", className: "w-full" }))}
+          >
+            View {label.toLowerCase()} templates
+          </Link>
+          <Link
+            href="/guest"
+            className={cn(
+              buttonVariants({ variant: "ghost", className: "w-full" }),
+            )}
+            data-analytics-event="cta_create_resume"
+          >
+            Start with {label.toLowerCase()}
+          </Link>
+        </div>
       </div>
     </article>
   );
@@ -105,9 +124,9 @@ export function LandingTemplates() {
       <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:py-24">
         <ScrollReveal>
           <LandingSectionHeader
-            eyebrow="Template showcase"
-            title="Designs that look professional on page one — and page three"
-            description="Preview real Resumely templates with multi-page pagination, consistent margins, and typography tuned for hiring managers and ATS workflows."
+            eyebrow="Free resume templates"
+            title="Professional resume templates you can edit online"
+            description="Preview real designs with multi-page pagination, consistent margins, and typography tuned for hiring managers and ATS workflows."
             align="center"
           />
         </ScrollReveal>

@@ -1,12 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { AuthShell } from "@/components/auth/auth-shell";
 import { LoginForm } from "@/components/auth/login-form";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata = {
-  title: "Sign in · Resumely",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Sign in",
+  description:
+    "Sign in to Resumely to access your saved resumes, profile, and PDF downloads.",
+  pathname: "/login",
+});
 
 export default function LoginPage() {
   return (

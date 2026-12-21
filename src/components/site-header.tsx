@@ -15,6 +15,12 @@ export async function SiteHeader() {
           Resumely
         </Link>
         <nav aria-label="Primary" className="flex items-center gap-2">
+          <Link
+            href="/resume-templates"
+            className="hidden text-sm text-muted-foreground hover:text-foreground sm:inline"
+          >
+            Templates
+          </Link>
           {isSignedIn ? (
             <Link
               href="/dashboard"

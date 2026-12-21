@@ -33,8 +33,7 @@ export function LandingHero() {
 
     const items = node.querySelectorAll("[data-hero-item]");
     animate(items, {
-      opacity: [0, 1],
-      translateY: [18, 0],
+      translateY: [14, 0],
       delay: (_, index) => 80 + (index ?? 0) * 70,
       duration: 650,
       ease: "out(3)",
@@ -54,34 +53,38 @@ export function LandingHero() {
             className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary-50/80 px-3 py-1 text-xs font-medium text-primary dark:bg-primary-50/10"
           >
             <Sparkles className="size-3.5" aria-hidden />
-            Free resume builder
+            Free online resume builder
           </p>
           <h1
             data-hero-item
             className="mt-5 max-w-xl font-heading text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]"
           >
-            Your experience deserves a better resume.
+            Build a professional resume online — free
           </h1>
           <p
             data-hero-item
             className="mt-5 max-w-lg text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8"
           >
-            Create a professional resume, customize your design, and stand out
-            from the crowd. Everything you need to tell your career story, all
-            in one place.
+            Resumely is a resume creator with modern, minimal, and traditional
+            templates. Customize your CV, preview every page, and download a PDF
+            — no account required to start.
           </p>
           <div
             data-hero-item
             className="mt-8 flex flex-wrap items-center gap-3"
           >
-            <Link href="/guest" className={buttonVariants({ size: "lg" })}>
+            <Link
+              href="/guest"
+              className={buttonVariants({ size: "lg" })}
+              data-analytics-event="cta_create_resume"
+            >
               Create your resume — it&apos;s free
             </Link>
             <Link
-              href="#templates"
+              href="/resume-templates"
               className={buttonVariants({ variant: "outline", size: "lg" })}
             >
-              Explore templates
+              Browse free resume templates
             </Link>
           </div>
           <ul

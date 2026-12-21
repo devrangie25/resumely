@@ -1,10 +1,13 @@
 import { Calendar } from "lucide-react";
+import type { Metadata } from "next";
 
 import { AdminDashboard } from "@/components/admin/admin-dashboard";
 import { loadAdminDashboard } from "@/lib/admin/load-dashboard";
+import { privateAppMetadata } from "@/lib/seo/metadata";
 
-export const metadata = {
-  title: "Admin · Resumely",
+export const metadata: Metadata = {
+  title: "Admin",
+  ...privateAppMetadata,
 };
 
 export default async function AdminPage() {

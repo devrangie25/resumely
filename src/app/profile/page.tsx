@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AppHeader } from "@/components/app-header";
@@ -12,9 +13,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getProfile } from "@/lib/profile/actions";
+import { privateAppMetadata } from "@/lib/seo/metadata";
 
-export const metadata = {
-  title: "Profile · Resumely",
+export const metadata: Metadata = {
+  title: "Profile",
+  ...privateAppMetadata,
 };
 
 export default async function ProfilePage() {

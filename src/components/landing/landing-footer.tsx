@@ -11,17 +11,34 @@ export function LandingFooter() {
           </p>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-          <Link href="/guest" className="text-muted-foreground hover:text-foreground">
+          <Link
+            href="/resume-templates"
+            className="text-muted-foreground hover:text-foreground"
+          >
+            Resume templates
+          </Link>
+          <Link
+            href="/ats-friendly-resume-templates"
+            className="text-muted-foreground hover:text-foreground"
+          >
+            ATS-friendly templates
+          </Link>
+          <Link
+            href="/guest"
+            className="text-muted-foreground hover:text-foreground"
+            data-analytics-event="cta_guest"
+          >
             Build as guest
           </Link>
-          <Link href="/register" className="text-muted-foreground hover:text-foreground">
+          <Link
+            href="/register"
+            className="text-muted-foreground hover:text-foreground"
+            data-analytics-event="cta_register"
+          >
             Create account
           </Link>
           <Link href="/login" className="text-muted-foreground hover:text-foreground">
             Sign in
-          </Link>
-          <Link href="#templates" className="text-muted-foreground hover:text-foreground">
-            Templates
           </Link>
         </nav>
       </div>

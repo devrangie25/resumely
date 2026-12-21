@@ -10,22 +10,24 @@ import { LandingHero } from "@/components/landing/landing-hero";
 import { LandingHowItWorks } from "@/components/landing/landing-how-it-works";
 import { LandingTemplates } from "@/components/landing/landing-templates";
 import { PlatformStats } from "@/components/landing/platform-stats";
+import { JsonLd } from "@/components/seo/json-ld";
 import { SiteHeader } from "@/components/site-header";
+import { faqPageJsonLd } from "@/lib/seo/json-ld";
+import { HOME_FAQ_ITEMS } from "@/lib/seo/home-faq";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Resumely — Free Resume Builder with PDF Export",
+export const metadata: Metadata = buildPageMetadata({
+  title:
+    "Free Resume Builder – Create Professional Resumes Online | Resumely",
   description:
-    "Create a professional resume with modern templates, live preview, and PDF download. Start free in guest mode — no account required.",
-  openGraph: {
-    title: "Resumely — Your experience deserves a better resume",
-    description:
-      "Build, customize, and download a professional resume for free. Guest mode available — no signup required.",
-  },
-};
+    "Create a professional resume online with Resumely. Choose modern, minimal, and traditional templates, customize your resume, and download it as PDF. Start for free.",
+  pathname: "/",
+});
 
 export default function HomePage() {
   return (
     <div className="flex min-h-full flex-col">
+      <JsonLd data={faqPageJsonLd(HOME_FAQ_ITEMS)} />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2"

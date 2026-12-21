@@ -1,13 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { AppHeader } from "@/components/app-header";
 import { ResumeEditor } from "@/components/editor/resume-editor";
 import { buttonVariants } from "@/components/ui/button";
+import { privateAppMetadata } from "@/lib/seo/metadata";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = {
-  title: "Edit resume · Resumely",
+export const metadata: Metadata = {
+  title: "Edit resume",
+  ...privateAppMetadata,
 };
 
 export default async function EditResumePage({

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -8,10 +9,12 @@ import { SendResumeButton } from "@/components/resume/send-resume-button";
 import { buttonVariants } from "@/components/ui/button";
 import { parseResumeContent } from "@/lib/resume/defaults";
 import { isTemplateId, type TemplateId } from "@/lib/resume/schema";
+import { privateAppMetadata } from "@/lib/seo/metadata";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = {
-  title: "Preview resume · Resumely",
+export const metadata: Metadata = {
+  title: "Preview resume",
+  ...privateAppMetadata,
 };
 
 export default async function PreviewResumePage({

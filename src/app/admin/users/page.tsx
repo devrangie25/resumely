@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { AdminUsersTable } from "@/components/admin/admin-users-table";
 import {
   Card,
@@ -7,9 +9,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { loadAdminDashboard } from "@/lib/admin/load-dashboard";
+import { privateAppMetadata } from "@/lib/seo/metadata";
 
-export const metadata = {
-  title: "Users · Admin · Resumely",
+export const metadata: Metadata = {
+  title: "Admin users",
+  ...privateAppMetadata,
 };
 
 export default async function AdminUsersPage({

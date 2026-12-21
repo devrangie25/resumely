@@ -13,15 +13,16 @@ export function LandingFinalCta() {
           />
           <div className="relative">
             <h2 className="font-heading text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              Your next opportunity starts with a great resume.
+              Start your free resume builder session today
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-primary-50/95 sm:text-base">
-              Start in guest mode in seconds, or create a free account when
-              you&apos;re ready for cloud backup.
+              Create a resume online in minutes — guest mode needs no
+              registration, and accounts add cloud backup when you need it.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/guest"
+                data-analytics-event="cta_create_resume"
                 className={buttonVariants({
                   size: "lg",
                   variant: "secondary",
@@ -33,6 +34,7 @@ export function LandingFinalCta() {
               </Link>
               <Link
                 href="/register"
+                data-analytics-event="cta_register"
                 className={buttonVariants({
                   size: "lg",
                   variant: "outline",
