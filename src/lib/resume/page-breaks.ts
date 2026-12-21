@@ -224,12 +224,17 @@ function sidebarMarginBackground(
   rootPadTop: number,
   padBottom: number,
   bg: string,
+  lastSidebarPage: number,
 ) {
   const stops: string[] = [];
   for (let page = 0; page < pages; page += 1) {
-    const topPad = page === 0 ? rootPadTop : PAGE_PAD_TOP;
     const start = page * pageHeight;
     const end = start + pageHeight;
+    if (page > lastSidebarPage) {
+      stops.push(`transparent ${start}px`, `transparent ${end}px`);
+      continue;
+    }
+    const topPad = page === 0 ? rootPadTop : PAGE_PAD_TOP;
     stops.push(
       `transparent ${start}px`,
       `transparent ${start + topPad}px`,
@@ -240,6 +245,122 @@ function sidebarMarginBackground(
     );
   }
   return `linear-gradient(to bottom, ${stops.join(", ")})`;
+}
+
+function leavesInSubtree(rootEl: HTMLElement) {
+  return [...rootEl.querySelectorAll<HTMLElement>("[data-resume-block]")].filter(
+    (node) => !node.querySelector("[data-resume-block]"),
+  );
+}
+
+function pageIndex(top: number, pageHeight: number) {
+  return Math.floor(Math.max(top, 0) / pageHeight);
+}
+
+/** Move section headings onto the same page as their first content block. */
+function keepHeadingsWithFirstContent(
+  root: HTMLElement,
+  pageHeight: number,
+): boolean {
+  const scale = scaleOf(root);
+  for (const heading of root.querySelectorAll("h2, h3")) {
+    if (!(heading instanceof HTMLElement)) continue;
+    const section = heading.closest<HTMLElement>("[data-resume-block]");
+    if (!section) continue;
+    const leaves = leavesInSubtree(section);
+    if (!leaves.length) continue;
+    const first = leaves[0];
+    const headingTop = topWithin(heading, root, scale);
+    const firstTop = topWithin(first, root, scale);
+    const headingPage = pageIndex(headingTop, pageHeight);
+    const firstPage = pageIndex(firstTop, pageHeight);
+    if (headingPage >= firstPage) continue;
+    const nextTop = firstPage * pageHeight + padTopForPage(firstPage, root);
+    const gap = nextTop - headingTop;
+    if (gap >= 4) {
+      pushDown(heading, gap);
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Do not split a heading across a page boundary. */
+function keepHeadingsOnOnePage(
+  root: HTMLElement,
+  pageHeight: number,
+): boolean {
+  const scale = scaleOf(root);
+  const padBottom = padBottomForPage();
+  for (const heading of root.querySelectorAll("h2, h3")) {
+    if (!(heading instanceof HTMLElement)) continue;
+    const top = topWithin(heading, root, scale);
+    const height = heightOf(heading, scale);
+    if (height <= 0) continue;
+    const bottom = top + height;
+    const page = pageIndex(top, pageHeight);
+    const padTop = padTopForPage(page, root);
+    const limit = (page + 1) * pageHeight - padBottom;
+    const usable = pageHeight - padTop - padBottom;
+    if (bottom <= limit + 1 || height > usable) continue;
+    const nextTop = page * pageHeight + padTop;
+    const gap = nextTop - top;
+    if (gap >= 4) {
+      pushDown(heading, gap);
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Pull a lone trailing leaf back onto the previous page when it fits. */
+function preventOrphanLastLeaf(
+  root: HTMLElement,
+  pageHeight: number,
+): boolean {
+  const scale = scaleOf(root);
+  const padBottom = padBottomForPage();
+  for (const section of root.querySelectorAll<HTMLElement>("[data-resume-block]")) {
+    const leaves = leavesInSubtree(section);
+    if (leaves.length < 2) continue;
+    const last = leaves[leaves.length - 1];
+    const prev = leaves[leaves.length - 2];
+    const lastTop = topWithin(last, root, scale);
+    const lastHeight = heightOf(last, scale);
+    const lastPage = pageIndex(lastTop, pageHeight);
+    const prevTop = topWithin(prev, root, scale);
+    const prevBottom = prevTop + heightOf(prev, scale);
+    const prevPage = pageIndex(prevTop, pageHeight);
+    if (lastPage <= prevPage) continue;
+
+    const prevLimit = (prevPage + 1) * pageHeight - padBottom;
+    const spaceOnPrev = prevLimit - prevBottom;
+    if (lastHeight <= spaceOnPrev - 4) {
+      const pull = lastTop - prevBottom - 4;
+      if (pull >= 4) {
+        pullUp(last, pull);
+        return true;
+      }
+    }
+
+    const siblingsOnLast = leaves.filter(
+      (leaf) => pageIndex(topWithin(leaf, root, scale), pageHeight) === lastPage,
+    );
+    if (siblingsOnLast.length !== 1) continue;
+    const heading = section.querySelector("h2, h3");
+    if (heading instanceof HTMLElement) {
+      const headingPage = pageIndex(topWithin(heading, root, scale), pageHeight);
+      if (headingPage < lastPage) {
+        const nextTop = lastPage * pageHeight + padTopForPage(lastPage, root);
+        const gap = nextTop - topWithin(heading, root, scale);
+        if (gap >= 4) {
+          pushDown(heading, gap);
+          return true;
+        }
+      }
+    }
+  }
+  return false;
 }
 
 function paintPageMargins(
@@ -275,12 +396,17 @@ function paintPageMargins(
     node.dataset.pagePaintColor = node.style.backgroundColor;
     node.dataset.pagePaintImage = node.style.backgroundImage;
     node.style.backgroundColor = "transparent";
+    const lastSidebarPage = Math.max(
+      0,
+      Math.floor((top + height - 1) / pageHeight),
+    );
     node.style.backgroundImage = sidebarMarginBackground(
       pageHeight,
       pages,
       rootPadTop,
       padBottom,
       bg,
+      lastSidebarPage,
     );
     node.style.backgroundRepeat = "no-repeat";
     node.style.backgroundSize = `100% ${maskHeight}px`;
@@ -317,6 +443,9 @@ export function paginateResume(root: HTMLElement, pageHeight: number) {
       }
     }
     if (moved) continue;
+
+    if (keepHeadingsOnOnePage(root, pageHeight)) continue;
+    if (keepHeadingsWithFirstContent(root, pageHeight)) continue;
 
     for (const leaf of leaves) {
       const scaleNow = scaleOf(root);
@@ -370,10 +499,22 @@ export function paginateResume(root: HTMLElement, pageHeight: number) {
     if (!moved) break;
   }
 
+  let guardOrphans = 0;
+  while (guardOrphans++ < 24 && preventOrphanLastLeaf(root, pageHeight)) {
+    // tighten trailing lines after main pagination
+  }
+
   let pages = Math.max(1, Math.ceil((root.scrollHeight - 1) / pageHeight));
   trimContinuationTopSpacing(root, pageHeight, pages);
   enforceContinuationBottomSpacing(root, pageHeight, pages);
   trimContinuationTopSpacing(root, pageHeight, pages);
+  pages = Math.max(1, Math.ceil((root.scrollHeight - 1) / pageHeight));
+
+  let guardHeadings = 0;
+  while (guardHeadings++ < 24 && keepHeadingsWithFirstContent(root, pageHeight)) {
+    // spacing passes can re-separate headings from section bodies
+  }
+
   pages = Math.max(1, Math.ceil((root.scrollHeight - 1) / pageHeight));
   const scale = scaleOf(root);
   const paddingBottom = parseFloat(getComputedStyle(root).paddingBottom) || 0;

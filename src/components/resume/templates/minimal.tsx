@@ -70,8 +70,10 @@ function SectionBody({
         <div className="space-y-5">
           {content.experience.map((item) => (
             <div key={item.id} data-resume-block="">
-              <div className="flex items-baseline justify-between gap-4">
-                <p className="text-[13px] font-medium text-zinc-950">{item.title}</p>
+              <div className="flex min-w-0 items-baseline justify-between gap-4">
+                <p className="min-w-0 break-words text-[13px] font-medium text-zinc-950">
+                  {item.title}
+                </p>
                 <p className="shrink-0 text-[10.5px] text-zinc-500">
                   {dateRange(item.startDate, item.endDate, item.current)}
                 </p>
@@ -224,7 +226,7 @@ export function MinimalTemplate({
     return (
       <article
         className={cn(
-          "text-[11.5px] leading-relaxed text-zinc-800",
+          "min-w-0 text-[11.5px] leading-relaxed text-zinc-800",
           serif ? "font-serif" : "font-sans",
         )}
       >

@@ -14,18 +14,19 @@ import {
   assertValidPdfBuffer,
   countPdfPages,
 } from "./helpers/pdf-validation";
-import {
-  readPreviewOverflow,
-  readPreviewPageCount,
-} from "./helpers/preview-metrics";
+import { buildGalleryStatusReport } from "./helpers/gallery-status-report";
+import { readPreviewLayoutIssues, readPreviewPageCount } from "./helpers/preview-metrics";
 
 const AUDIT_DIR = resolve(process.cwd(), "test-results", "pages-gallery");
+const STATUS_DOC = resolve(process.cwd(), "docs", "pages-template-gallery-status.md");
 
 type GalleryAuditRow = {
   templateId: string;
   resumeId: string;
   pageCount: number;
   previewOverflow: boolean;
+  orphanHeadings: number;
+  modernEmptySidebarPages: number;
   pdfBytes: number;
   pdfOk: boolean;
   pdfPages: number;
@@ -49,6 +50,10 @@ function buildReport(rows: GalleryAuditRow[], email: string) {
   for (const row of rows) {
     const flags: string[] = [];
     if (row.previewOverflow) flags.push("preview overflow");
+    if (row.orphanHeadings > 0) flags.push(`${row.orphanHeadings} orphan heading(s)`);
+    if (row.modernEmptySidebarPages > 0) {
+      flags.push(`sidebar column +${row.modernEmptySidebarPages}p`);
+    }
     if (!row.pdfOk) flags.push("PDF failed");
     if (row.pageCount >= 3) flags.push(`${row.pageCount} preview pages`);
     if (row.pdfPages !== row.pageCount) {
@@ -121,7 +126,7 @@ test.describe("pages template gallery audit", () => {
       ).toBeVisible();
 
       const pageCount = await readPreviewPageCount(page);
-      const previewOverflow = await readPreviewOverflow(page);
+      const layout = await readPreviewLayoutIssues(page);
       const previewPath = resolve(templateDir, "preview.png");
       await page
         .getByRole("main")
@@ -146,12 +151,30 @@ test.describe("pages template gallery audit", () => {
         templateId,
         resumeId: resume.id,
         pageCount,
-        previewOverflow,
+        previewOverflow: layout.overflow,
+        orphanHeadings: layout.orphanHeadings,
+        modernEmptySidebarPages: layout.modernEmptySidebarPages,
         pdfBytes: pdfBuffer.length,
         pdfOk,
         pdfPages,
       });
     }
+
+    mkdirSync(resolve(process.cwd(), "docs"), { recursive: true });
+    writeFileSync(
+      STATUS_DOC,
+      buildGalleryStatusReport(
+        rows.map((row) => ({
+          templateId: row.templateId,
+          pageCount: row.pageCount,
+          pdfPages: row.pdfPages,
+          overflow: row.previewOverflow,
+          orphanHeadings: row.orphanHeadings,
+          modernEmptySidebarPages: row.modernEmptySidebarPages,
+        })),
+        creds.email,
+      ),
+    );
 
     writeFileSync(resolve(AUDIT_DIR, "report.md"), buildReport(rows, creds.email));
 
@@ -169,7 +192,9 @@ test.describe("pages template gallery audit", () => {
     const reviewFlags = rows
       .filter(
         (row) =>
-          row.previewOverflow || row.pdfPages !== row.pageCount,
+          row.previewOverflow ||
+          row.orphanHeadings > 0 ||
+          row.pdfPages !== row.pageCount,
       )
       .map((row) => row.templateId);
     if (reviewFlags.length > 0) {

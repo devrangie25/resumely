@@ -47,7 +47,7 @@ PLAYWRIGHT_SKIP_WEBSERVER=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 \
 npm run test:e2e -- e2e/pages-template-gallery-audit.spec.ts
 ```
 
-Output: `test-results/pages-gallery/manifest.json`, `report.md`, and per-template PNG/PDF.
+Output: `test-results/pages-gallery/manifest.json`, `report.md`, per-template PNG/PDF, and `docs/pages-template-gallery-status.md` (22-variant fix status).
 
 ## Template layout audit
 

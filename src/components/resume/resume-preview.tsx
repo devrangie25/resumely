@@ -73,7 +73,7 @@ export function ResumePreview({
       className={cn(
         pageWidthClass,
         pageMinHeightClass,
-        "text-zinc-900",
+        "overflow-x-hidden text-zinc-900",
         chrome && "shadow-lg ring-1 ring-border",
         theme.fullBleed ? "p-0" : sheetPaddingClass,
         className,

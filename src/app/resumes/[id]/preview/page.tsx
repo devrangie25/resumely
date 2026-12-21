@@ -56,7 +56,7 @@ export default async function PreviewResumePage({
           <div className="flex shrink-0 flex-wrap justify-end gap-2">
             <Link
               href={`/resumes/${resume.id}/edit`}
-              className={buttonVariants({ variant: "outline", size: "sm" })}
+              className={buttonVariants({ variant: "outline" })}
             >
               Edit
             </Link>
