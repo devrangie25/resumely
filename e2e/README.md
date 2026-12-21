@@ -32,6 +32,23 @@ If `next dev` is already on port 3000, use `PLAYWRIGHT_SKIP_WEBSERVER=1 PLAYWRIG
 
 Seed helpers (`seed-resume.ts`, `seed-template-resumes.ts`) sign in via `supabase-as-user.ts` so inserts respect RLS.
 
+## Pages gallery (fixed account)
+
+One resume per template variant for manual/E2E review on a dedicated account (default `pages@resumely.local`).
+
+```bash
+PAGES_GALLERY_EMAIL=pages@resumely.local \
+PAGES_GALLERY_PASSWORD='your-password' \
+npx tsx scripts/seed-pages-template-gallery.mts
+
+E2E_GALLERY_EMAIL=pages@resumely.local \
+E2E_GALLERY_PASSWORD='your-password' \
+PLAYWRIGHT_SKIP_WEBSERVER=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 \
+npm run test:e2e -- e2e/pages-template-gallery-audit.spec.ts
+```
+
+Output: `test-results/pages-gallery/manifest.json`, `report.md`, and per-template PNG/PDF.
+
 ## Template layout audit
 
 `e2e/template-layout-audit.spec.ts` registers a fresh account, seeds **all 22 templates** with full multipage fixture data (same content as `scripts/seed-multipage-resumes.mts`), then for each template captures the **preview** screenshot and **downloads a PDF** under `test-results/template-audit/`. A markdown summary is written to `test-results/template-audit/report.md`.

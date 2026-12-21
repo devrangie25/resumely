@@ -34,9 +34,22 @@ const FAMILY_FILTERS = ["all", ...TEMPLATE_FAMILIES] as const;
 type FamilyFilter = (typeof FAMILY_FILTERS)[number];
 type ResumeListView = "cards" | "table";
 
-function filterLabel(filter: FamilyFilter) {
-  if (filter === "all") return "All";
-  return FAMILY_LABELS[filter];
+function filterLabel(filter: FamilyFilter, count: number) {
+  const name = filter === "all" ? "All" : FAMILY_LABELS[filter];
+  return `${name} (${count})`;
+}
+
+function familyFilterCounts(resumes: DashboardResume[]) {
+  const counts: Record<Exclude<FamilyFilter, "all">, number> = {
+    classic: 0,
+    modern: 0,
+    minimal: 0,
+  };
+  for (const resume of resumes) {
+    const family = getTemplateFamily(resume.templateId);
+    counts[family] += 1;
+  }
+  return { all: resumes.length, ...counts };
 }
 
 function resumesForFilter(resumes: DashboardResume[], filter: FamilyFilter) {
@@ -49,6 +62,7 @@ function resumesForFilter(resumes: DashboardResume[], filter: FamilyFilter) {
 export function ResumeList({ resumes }: { resumes: DashboardResume[] }) {
   const [filter, setFilter] = useState<FamilyFilter>("all");
   const [view, setView] = useState<ResumeListView>("cards");
+  const counts = familyFilterCounts(resumes);
   const visible = resumesForFilter(resumes, filter);
   const showingCards = view === "cards";
 
@@ -69,9 +83,10 @@ export function ResumeList({ resumes }: { resumes: DashboardResume[] }) {
                 size="sm"
                 variant={selected ? "default" : "ghost"}
                 aria-pressed={selected}
+                aria-label={`${option === "all" ? "All" : FAMILY_LABELS[option]}, ${counts[option]} resumes`}
                 onClick={() => setFilter(option)}
               >
-                {filterLabel(option)}
+                {filterLabel(option, counts[option])}
               </Button>
             );
           })}
