@@ -73,7 +73,7 @@ There is no `src/hooks` directory. `components.json` aliases `hooks` to `@/hooks
 
 Routes:
 
-- Public: `/`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/*`
+- Public: `/`, `/privacy`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/*`
 - Signed-in: `/dashboard`, `/profile`, `/resumes/[id]/edit`, `/resumes/[id]/preview`
 - Superadmin: `/admin`
 

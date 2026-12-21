@@ -1,13 +1,13 @@
 import type { MetadataRoute } from "next";
 
-import { INDEXABLE_PUBLIC_PATHS } from "@/lib/seo/public-routes";
+import { getIndexablePublicPathsForSitemap } from "@/lib/seo/public-routes";
 import { getSiteUrl } from "@/lib/seo/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = getSiteUrl();
   const lastModified = new Date();
 
-  return INDEXABLE_PUBLIC_PATHS.map((path) => ({
+  return getIndexablePublicPathsForSitemap().map((path) => ({
     url: path === "/" ? base : `${base}${path}`,
     lastModified,
     changeFrequency: path === "/" ? "weekly" : "monthly",

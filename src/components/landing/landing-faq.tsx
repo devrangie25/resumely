@@ -14,7 +14,7 @@ import { HOME_FAQ_ITEMS } from "@/lib/seo/home-faq";
 
 export function LandingFaq() {
   return (
-    <section className="border-t">
+    <section id="faq" className="scroll-mt-20 border-t">
       <div className="mx-auto w-full max-w-3xl px-4 py-20 sm:py-24">
         <ScrollReveal>
           <LandingSectionHeader

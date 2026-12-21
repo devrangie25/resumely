@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import {
+  getIndexablePublicPathsForSitemap,
   INDEXABLE_PUBLIC_PATHS,
   isIndexablePublicPath,
 } from "@/lib/seo/public-routes";
@@ -14,6 +15,25 @@ describe("isIndexablePublicPath", () => {
     expect(isIndexablePublicPath("/dashboard")).toBe(false);
     expect(isIndexablePublicPath("/guest")).toBe(false);
     expect(isIndexablePublicPath("/resumes/abc")).toBe(false);
+  });
+});
+
+describe("getIndexablePublicPathsForSitemap", () => {
+  const prevPrivacy = process.env.PRIVACY_CONTACT_EMAIL;
+  const prevPublic = process.env.NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL;
+
+  afterEach(() => {
+    process.env.PRIVACY_CONTACT_EMAIL = prevPrivacy;
+    process.env.NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL = prevPublic;
+  });
+
+  it("omits /privacy until a contact email is configured", () => {
+    delete process.env.PRIVACY_CONTACT_EMAIL;
+    delete process.env.NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL;
+    expect(getIndexablePublicPathsForSitemap()).not.toContain("/privacy");
+
+    process.env.PRIVACY_CONTACT_EMAIL = "privacy@resumely.test";
+    expect(getIndexablePublicPathsForSitemap()).toContain("/privacy");
   });
 });
 
