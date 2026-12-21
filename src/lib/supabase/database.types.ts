@@ -14,6 +14,7 @@ export type Database = {
     Tables: {
       profiles: {
         Row: {
+          auth_provider: string | null
           avatar_url: string | null
           created_at: string
           email: string | null
@@ -29,6 +30,7 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          auth_provider?: string | null
           avatar_url?: string | null
           created_at?: string
           email?: string | null
@@ -44,6 +46,7 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          auth_provider?: string | null
           avatar_url?: string | null
           created_at?: string
           email?: string | null

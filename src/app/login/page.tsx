@@ -16,18 +16,22 @@ export const metadata: Metadata = buildPageMetadata({
 export default function LoginPage() {
   return (
     <AuthShell
-      title="Sign in"
-      description="Continue to your resumes."
+      variant="login"
+      title="Welcome back"
+      description="Please sign in to your account to continue."
       footer={
         <>
           New to Resumely?{" "}
-          <Link href="/register" className="underline underline-offset-4">
+          <Link
+            href="/register"
+            className="font-medium text-primary underline-offset-4 hover:underline"
+          >
             Create an account
           </Link>
         </>
       }
     >
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Loading...</p>}>
+      <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
         <LoginForm />
       </Suspense>
     </AuthShell>

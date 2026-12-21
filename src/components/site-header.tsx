@@ -17,7 +17,7 @@ export async function SiteHeader() {
         <nav aria-label="Primary" className="flex items-center gap-2">
           <Link
             href="/resume-templates"
-            className="hidden text-sm text-muted-foreground hover:text-foreground sm:inline"
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
           >
             Templates
           </Link>

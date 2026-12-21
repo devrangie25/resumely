@@ -40,7 +40,9 @@ Turn this flag off in production.
 
 ### Social login
 
-Google, GitHub, and Facebook buttons are wired in the app. Add each provider’s client ID and secret in the Supabase Auth dashboard (and in `supabase/config.toml` for local), plus redirect URLs:
+Google and GitHub use Supabase `signInWithOAuth` and `/auth/callback`. Full setup (provider consoles, redirect URLs, account linking): **[docs/authentication.md](docs/authentication.md)**.
+
+Quick redirect URLs to allow in Supabase:
 
 - `http://localhost:3000/auth/callback`
 - Your production origin `/auth/callback`

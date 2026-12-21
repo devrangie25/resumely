@@ -56,18 +56,21 @@ export function GuestMigrationDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
+      <AlertDialogContent className="w-[calc(100%-2rem)] !max-w-lg">
+        <AlertDialogHeader className="w-full min-w-0 place-items-start text-left">
           <AlertDialogTitle>Import local resumes?</AlertDialogTitle>
-          <AlertDialogDescription>
+          <AlertDialogDescription className="min-w-0 text-pretty">
             We found {resumeCount} resume
             {resumeCount === 1 ? "" : "s"} saved on this device as a guest. Import
             them into your account for cloud storage, or discard the local copies.
           </AlertDialogDescription>
         </AlertDialogHeader>
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={Boolean(pending)}>
+        <AlertDialogFooter className="flex-col-reverse items-stretch gap-2 sm:flex-row sm:flex-wrap sm:justify-end sm:items-center [&_button]:w-full sm:[&_button]:w-auto">
+          <AlertDialogCancel
+            className="sm:mr-auto"
+            disabled={Boolean(pending)}
+          >
             Decide later
           </AlertDialogCancel>
           <AlertDialogAction

@@ -14,10 +14,14 @@ export const metadata: Metadata = buildPageMetadata({
 export default function ForgotPasswordPage() {
   return (
     <AuthShell
+      variant="forgot"
       title="Reset your password"
-      description="We’ll email you a link to choose a new password."
+      description="Enter your email and we’ll send you a link to choose a new password."
       footer={
-        <Link href="/login" className="underline underline-offset-4">
+        <Link
+          href="/login"
+          className="font-medium text-primary underline-offset-4 hover:underline"
+        >
           Back to sign in
         </Link>
       }
