@@ -177,6 +177,63 @@ export async function deleteResume(id: string) {
   return { error: null };
 }
 
+export async function importGuestResumes(
+  resumes: {
+    title: string;
+    templateId: TemplateId;
+    content: ResumeContent;
+  }[],
+) {
+  const { supabase, userId } = await requireUserId();
+
+  if (!resumes.length) {
+    return { error: "No resumes to import.", ids: [] as string[] };
+  }
+
+  const ids: string[] = [];
+
+  for (const resume of resumes) {
+    if (!isTemplateId(resume.templateId)) {
+      return { error: "Invalid template in guest import.", ids: [] };
+    }
+
+    const parsed = resumeContentSchema.safeParse(resume.content);
+    const content = parsed.success
+      ? parsed.data
+      : parseResumeContent(resume.content);
+
+    const { data, error } = await supabase
+      .from("resumes")
+      .insert({
+        user_id: userId,
+        title: resume.title.trim() || "Untitled Resume",
+        template_id: resume.templateId,
+        content: content as unknown as Json,
+      })
+      .select("id")
+      .single();
+
+    if (error || !data) {
+      return {
+        error: error?.message ?? "Unable to import guest resumes.",
+        ids,
+      };
+    }
+
+    ids.push(data.id);
+
+    await trackResumeEvent(supabase, {
+      userId,
+      type: "created",
+      resumeId: data.id,
+      metadata: { source: "guest_migration" },
+    });
+  }
+
+  revalidatePath("/dashboard");
+  return { error: null, ids };
+}
+
 export async function trackResumeDownload(id: string) {
   const { supabase, userId } = await requireUserId();
   const { data } = await supabase

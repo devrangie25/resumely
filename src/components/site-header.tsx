@@ -25,13 +25,19 @@ export async function SiteHeader() {
           ) : (
             <>
               <Link
+                href="/guest"
+                className={buttonVariants({ variant: "ghost", size: "sm" })}
+              >
+                Build as guest
+              </Link>
+              <Link
                 href="/login"
                 className={buttonVariants({ variant: "ghost", size: "sm" })}
               >
                 Sign in
               </Link>
               <Link href="/register" className={buttonVariants({ size: "sm" })}>
-                Create resume
+                Create account
               </Link>
             </>
           )}

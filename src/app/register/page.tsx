@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { AuthShell } from "@/components/auth/auth-shell";
 import { RegisterForm } from "@/components/auth/register-form";
@@ -21,7 +22,9 @@ export default function RegisterPage() {
         </>
       }
     >
-      <RegisterForm />
+      <Suspense fallback={<p className="text-sm text-muted-foreground">Loading...</p>}>
+        <RegisterForm />
+      </Suspense>
     </AuthShell>
   );
 }

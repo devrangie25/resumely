@@ -7,6 +7,8 @@ import type { Database } from "@/lib/supabase/database.types";
 function isPublicPath(pathname: string) {
   return (
     pathname === "/" ||
+    pathname === "/guest" ||
+    pathname.startsWith("/guest/") ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/register") ||
     pathname.startsWith("/forgot-password") ||

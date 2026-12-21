@@ -6,10 +6,12 @@ test.describe("public routes", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: /professional resume without the design work/i,
+        name: /your experience deserves a better resume/i,
       }),
     ).toBeVisible();
-    await expect(page.getByRole("link", { name: "Create a free account" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /create your resume — it's free/i }),
+    ).toBeVisible();
   });
 
   test("login page loads", async ({ page }) => {

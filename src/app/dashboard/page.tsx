@@ -3,6 +3,7 @@ import { formatDistanceToNow } from "date-fns";
 import { AppHeader } from "@/components/app-header";
 import { CreateResumeButton } from "@/components/dashboard/create-resume-button";
 import { ResumeList } from "@/components/dashboard/resume-list";
+import { GuestMigrationHost } from "@/components/guest/guest-migration-host";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = {
@@ -57,6 +58,7 @@ export default async function DashboardPage() {
             </div>
           </div>
         )}
+        <GuestMigrationHost />
       </main>
     </div>
   );
