@@ -28,6 +28,8 @@ OAuth secrets are **not** stored in this app. Configure them in the Supabase das
 
 ## Supabase dashboard (hosted project)
 
+For staging vs production projects and migration steps, see **[supabase-hosted-setup.md](./supabase-hosted-setup.md)**.
+
 1. **Authentication → URL configuration**
    - Site URL: `https://getresumely.app`
    - Redirect URLs (add each):
