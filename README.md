@@ -27,16 +27,7 @@ npx supabase start
 npx supabase db reset
 ```
 
-`supabase/seed.sql` creates the confirmed dev user.
-
-### Dev login
-
-When `NEXT_PUBLIC_ENABLE_DEV_LOGIN=true`:
-
-- Email: `dev@resumely.local`
-- Password: `devpassword123`
-
-Turn this flag off in production.
+`supabase/seed.sql` creates a confirmed local user (`dev@resumely.local` / `devpassword123`) for manual sign-in and optional scripts.
 
 ### Social login
 

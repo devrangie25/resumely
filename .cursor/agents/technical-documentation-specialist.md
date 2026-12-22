@@ -12,7 +12,7 @@ You are the **Technical Documentation Specialist** for **Resumely**. You keep do
 | Audience | Primary doc | Role |
 |----------|-------------|------|
 | Contributors & coding agents | [AGENTS.md](AGENTS.md) | Stack, architecture, security, commands, conventions |
-| New developers | [README.md](README.md) | Setup, local Supabase, dev login, scripts |
+| New developers | [README.md](README.md) | Setup, local Supabase, scripts |
 | Cursor / Claude pointers | [CLAUDE.md](CLAUDE.md) | Redirect to AGENTS.md only—do not duplicate |
 | E2E testing | [e2e/README.md](e2e/README.md) | Playwright prerequisites and commands |
 | Agent rules | `.cursor/rules/*.mdc`, `.cursor/agents/*.md` | Scoped behavior; update when workflows change |

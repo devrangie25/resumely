@@ -4,7 +4,6 @@
 
 1. `.env` with Supabase URL and publishable key (see `.env.example`).
 2. Local Supabase: `npx supabase start` and `npx supabase db reset` for authenticated flows.
-3. `NEXT_PUBLIC_ENABLE_DEV_LOGIN=true` for the dev-login E2E (`e2e/auth.spec.ts`).
 
 Install browsers after `npm install`:
 
@@ -18,11 +17,11 @@ npx playwright install chromium
 - `npm run test:e2e:ui` — interactive UI mode.
 - `npm run test:e2e:report` — open the HTML report.
 
-Public smoke tests run without Supabase. Authenticated tests skip automatically when dev login is disabled.
+Public smoke tests run without Supabase. Authenticated tests skip automatically when local Supabase is unavailable or registration cannot complete.
 
 ## Resume lifecycle
 
-`e2e/resume-lifecycle.spec.ts` covers create/edit, sparse and multipage content, template family switching, preview page labels vs PDF page count, and PDF integrity checks (`%PDF`, size &gt; 5 KB). Requires local Supabase (or dev login with `pages@resumely.local` when registration is unavailable).
+`e2e/resume-lifecycle.spec.ts` covers create/edit, sparse and multipage content, template family switching, preview page labels vs PDF page count, and PDF integrity checks (`%PDF`, size &gt; 5 KB). Requires local Supabase with registration enabled.
 
 ```bash
 npm run test:e2e -- e2e/resume-lifecycle.spec.ts

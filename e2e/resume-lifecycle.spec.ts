@@ -34,10 +34,7 @@ import {
   selectTemplateFamily,
   waitForAutosave,
 } from "./helpers/resume-ui";
-import {
-  clearResumesForUser,
-  insertResumeForUser,
-} from "./helpers/seed-resume";
+import { insertResumeForUser } from "./helpers/seed-resume";
 
 async function requireAuth(page: Page): Promise<LifecycleAuth> {
   const { ready } = supabasePublicEnv();
@@ -50,16 +47,9 @@ async function requireAuth(page: Page): Promise<LifecycleAuth> {
   if (!auth) {
     test.skip(
       true,
-      "Need local Supabase (register → dashboard) or dev login with pages@resumely.local. See e2e/README.md.",
+      "Need local Supabase with registration enabled (register → dashboard). See e2e/README.md.",
     );
     throw new Error("unreachable after test.skip");
-  }
-
-  if (auth.via === "dev-login") {
-    await clearResumesForUser(auth.userId, {
-      email: auth.email,
-      password: auth.password,
-    });
   }
 
   return auth;

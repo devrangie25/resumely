@@ -24,7 +24,7 @@ You are the **QA Automation Engineer** for **Resumely**. You own test strategy, 
 | Spec | Scope | Prerequisites |
 |------|--------|----------------|
 | `e2e/smoke.spec.ts` | Landing, login page, dashboard redirect | None (no Supabase) |
-| `e2e/auth.spec.ts` | Dev login → dashboard | Local Supabase + seed, dev login enabled in `.env.local` |
+| `e2e/auth.spec.ts` | OAuth callbacks, register validation, route guards | Mostly no Supabase |
 
 **Priority backlog** (add as Playwright specs): create resume, edit/save, preview, PDF download, logout, profile prefill, register (if stable in CI later).
 
@@ -32,8 +32,8 @@ You are the **QA Automation Engineer** for **Resumely**. You own test strategy, 
 
 - Prefer **accessible locators**: `getByRole`, `getByLabel` — match patterns in `e2e/smoke.spec.ts`.
 - **Public flows** must pass without Supabase.
-- **Authenticated flows**: use **Continue as Dev** when visible; if login does not reach `/dashboard`, `test.skip` with a clear message (see `e2e/auth.spec.ts`) — do not fail CI when local DB is unavailable unless the user wants strict CI.
-- Do not hardcode production URLs or real credentials; use README / `.env.example` dev user only in docs, never in committed secrets.
+- **Authenticated flows**: register via `/register` or sign in on `/login`; if auth does not reach `/dashboard`, `test.skip` with a clear message — do not fail CI when local DB is unavailable unless the user wants strict CI.
+- Do not hardcode production URLs or real credentials; document setup in README / `.env.example` only, never in committed secrets.
 - Keep specs focused; one user journey per file or `describe` block.
 - **Ask before** adding CI workflows or npm dependencies other than `@playwright/test`.
 - When authoring specs, use the **e2e-testing** skill (`.cursor/skills/e2e-testing/SKILL.md`).
@@ -95,8 +95,6 @@ Landing and public stats · sign up / sign in / sign out / forgot password · da
 
 - No production data or remote migrations in tests.
 - Do not run `scripts/seed-multipage-resumes.mts` against production.
-- `NEXT_PUBLIC_ENABLE_DEV_LOGIN` must stay off in production; E2E dev login is local/dev only.
-
 ## Coordination
 
 - **senior-full-stack-engineer** — feature + unit/E2E implementation.

@@ -13,23 +13,24 @@
 | File | Tests |
 |------|--------|
 | `e2e/smoke.spec.ts` | Landing hero, login form, dashboard → login redirect |
-| `e2e/auth.spec.ts` | Dev login → dashboard (skips if unavailable) |
+| `e2e/auth.spec.ts` | OAuth callback redirects, register validation, protected routes |
 
 **Backlog** (typical next specs): create resume, edit save, preview, PDF trigger, logout.
 
 ## Auth helpers (patterns)
 
-Dev login button label: **Continue as Dev**. Dashboard heading: **Your resumes**.
+Register a fresh account or sign in with email/password on `/login`. Dashboard heading: **Your resumes**.
 
-Skip when button missing:
+Skip when local Supabase is unavailable:
 
 ```typescript
-if (!(await page.getByRole("button", { name: "Continue as Dev" }).isVisible())) {
-  test.skip(true, "Enable NEXT_PUBLIC_ENABLE_DEV_LOGIN (see e2e/README.md).");
+const { ready } = supabasePublicEnv();
+if (!ready) {
+  test.skip(true, "Configure .env.local with local Supabase (see e2e/README.md).");
 }
 ```
 
-Skip when Supabase auth fails after click — use `waitForURL(/\/dashboard/)` with timeout then `test.skip` (see `auth.spec.ts`).
+Lifecycle and layout-audit specs use `authenticateForLifecycle` / `authenticateForLayoutAudit` (register → dashboard).
 
 ## Routing / auth expectations
 

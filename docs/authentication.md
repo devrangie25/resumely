@@ -22,10 +22,6 @@ Copy from `.env.example`:
 - `NEXT_PUBLIC_SUPABASE_URL` — project URL
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — anon/publishable key (not the service role)
 
-Optional dev-only:
-
-- `NEXT_PUBLIC_ENABLE_DEV_LOGIN` — shows dev password login (off in production)
-
 OAuth secrets are **not** stored in this app. Configure them in the Supabase dashboard (hosted) or via env substitution in `supabase/config.toml` (local CLI).
 
 ## Supabase dashboard (hosted project)
@@ -93,7 +89,7 @@ Social buttons call `signInWithOAuth` with `redirectTo` `{origin}/auth/callback?
 
 ```bash
 npm test                              # unit tests (redirect + oauth profile helpers)
-npm run test:e2e -- e2e/auth.spec.ts  # UI + callback redirect (mocked / dev login)
+npm run test:e2e -- e2e/auth.spec.ts  # UI + OAuth callback redirect checks
 ```
 
 Real Google/GitHub login requires valid provider credentials in Supabase; automated tests mock or skip OAuth unless credentials are configured.
@@ -101,7 +97,6 @@ Real Google/GitHub login requires valid provider credentials in Supabase; automa
 ## Security checklist
 
 - [ ] Service role key not in client or `.env.example`
-- [ ] `NEXT_PUBLIC_ENABLE_DEV_LOGIN=false` in production
 - [ ] Redirect URLs allowlist matches deployed origins
 - [ ] RLS enabled on `profiles` and `resumes` (default migrations)
 - [ ] Protected routes go through `updateSession` (`src/proxy.ts`)

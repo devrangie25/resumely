@@ -1,23 +1,17 @@
 import type { Page } from "@playwright/test";
 
-import { loadEnvLocal } from "./load-env";
-
 export type GalleryCredentials = {
   email: string;
   password: string;
 };
 
 export function galleryCredentialsFromEnv(): GalleryCredentials | null {
-  const env = loadEnvLocal();
   const email =
     process.env.E2E_GALLERY_EMAIL ??
     process.env.PAGES_GALLERY_EMAIL ??
-    env.NEXT_PUBLIC_DEV_LOGIN_EMAIL ??
     "pages@resumely.local";
   const password =
-    process.env.E2E_GALLERY_PASSWORD ??
-    process.env.PAGES_GALLERY_PASSWORD ??
-    env.NEXT_PUBLIC_DEV_LOGIN_PASSWORD;
+    process.env.E2E_GALLERY_PASSWORD ?? process.env.PAGES_GALLERY_PASSWORD;
 
   if (!password) {
     return null;

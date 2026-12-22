@@ -57,16 +57,12 @@ async function readPreviewMetrics(page: Page) {
   });
 }
 
-function buildReport(
-  rows: TemplateAuditRow[],
-  email: string,
-  via: "register" | "dev-login",
-) {
+function buildReport(rows: TemplateAuditRow[], email: string) {
   const lines = [
     "# Template layout audit (E2E)",
     "",
     `Generated: ${new Date().toISOString()}`,
-    `Account: ${email} (${via === "register" ? "new registration" : "dev login; resumes cleared before seed"})`,
+    `Account: ${email} (new registration)`,
     "",
     "Artifacts: `test-results/template-audit/{templateId}/` (preview PNG + PDF).",
     "",
@@ -113,18 +109,16 @@ test.describe("template layout audit", () => {
     if (!auth) {
       test.skip(
         true,
-        "Need working local Supabase (register → dashboard) or dev login. See e2e/README.md.",
+        "Need working local Supabase (register → dashboard). See e2e/README.md.",
       );
       return;
     }
 
-    const { email, password, userId, via } = auth;
+    const { email, password, userId } = auth;
 
-    if (via === "register") {
-      await expect(
-        page.getByRole("heading", { name: "No resumes yet" }),
-      ).toBeVisible();
-    }
+    await expect(
+      page.getByRole("heading", { name: "No resumes yet" }),
+    ).toBeVisible();
 
     const seeded = await seedAllTemplateResumesForUser(userId, {
       email,
@@ -182,7 +176,7 @@ test.describe("template layout audit", () => {
       });
     }
 
-    writeFileSync(resolve(AUDIT_DIR, "report.md"), buildReport(rows, email, via));
+    writeFileSync(resolve(AUDIT_DIR, "report.md"), buildReport(rows, email));
 
     const pdfFailures = rows.filter((row) => !row.pdfOk);
     expect(
@@ -194,7 +188,7 @@ test.describe("template layout audit", () => {
       .filter((row) => row.previewOverflow)
       .map((row) => row.templateId);
     test.info().attach("layout-audit-report", {
-      body: buildReport(rows, email, via),
+      body: buildReport(rows, email),
       contentType: "text/markdown",
     });
     if (overflowTemplates.length > 0) {

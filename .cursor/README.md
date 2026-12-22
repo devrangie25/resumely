@@ -103,7 +103,7 @@ You do not invoke rules manually. If UI work feels off-brand, confirm `frontend-
 | `code-review` | (read-only) `git diff`, `npm test`, `npm run lint`, `npm run build` as needed |
 | `e2e-testing` | `npm run test:e2e`, `npm run test:e2e:ui`, `npx playwright install chromium` |
 
-See [e2e/README.md](../e2e/README.md) for Supabase and dev-login prerequisites.
+See [e2e/README.md](../e2e/README.md) for Supabase prerequisites.
 
 ---
 

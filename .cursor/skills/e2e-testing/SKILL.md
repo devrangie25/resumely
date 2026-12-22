@@ -29,7 +29,7 @@ npm run test:e2e:report
 1. **Location** — `e2e/**/*.spec.ts` only; do not put Playwright specs under `src/`.
 2. **Locators** — `getByRole`, `getByLabel` first; stable accessible names match the UI.
 3. **Public tests** — must pass **without** local Supabase (`e2e/smoke.spec.ts` pattern).
-4. **Authenticated tests** — prefer **Continue as Dev**; `test.skip` with a clear reason if dev login is hidden or Supabase is down (`e2e/auth.spec.ts` pattern).
+4. **Authenticated tests** — register via `/register` or sign in on `/login`; `test.skip` with a clear reason when local Supabase is down or registration cannot complete.
 5. **No secrets** — no committed credentials; document setup via README / `.env.example` only.
 6. **One journey per file** — or `test.describe` blocks; keep specs readable.
 7. **After changes** — run `npm run test:e2e`; run `npm run lint` if you touch app code for test hooks.
@@ -49,10 +49,11 @@ test.describe("dashboard", () => {
 
 ## Environment matrix
 
-| Test type | Supabase | Dev login |
-|-----------|----------|-----------|
+| Test type | Supabase | Auth |
+|-----------|----------|------|
 | Public smoke | Not required | Not required |
-| Dev login → app | Local + seed | `NEXT_PUBLIC_ENABLE_DEV_LOGIN=true` |
+| Lifecycle / audit | Local + reset | Register new account |
+| Gallery | Local + fixed account | `E2E_GALLERY_*` or `PAGES_GALLERY_*` env |
 
 See [e2e/README.md](../../../e2e/README.md) and root [README.md](../../../README.md).
 

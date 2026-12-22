@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { TerminalIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -14,7 +13,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { DEV_LOGIN_EMAIL, DEV_LOGIN_PASSWORD, isDevLoginEnabled } from "@/lib/auth/constants";
 import { loginMessageForOAuthReason } from "@/lib/auth/oauth-login-error";
 import { getSafeRedirectPath } from "@/lib/auth/safe-redirect";
 import { loginSchema } from "@/lib/auth/schemas";
@@ -37,7 +35,6 @@ export function LoginForm() {
     }
     return null;
   });
-  const [devPending, setDevPending] = useState(false);
 
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -49,25 +46,6 @@ export function LoginForm() {
     setFormError(null);
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithPassword(values);
-
-    if (error) {
-      setFormError(error.message);
-      return;
-    }
-
-    router.push(nextPath);
-    router.refresh();
-  }
-
-  async function onDevLogin() {
-    setFormError(null);
-    setDevPending(true);
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({
-      email: DEV_LOGIN_EMAIL,
-      password: DEV_LOGIN_PASSWORD,
-    });
-    setDevPending(false);
 
     if (error) {
       setFormError(error.message);
@@ -125,19 +103,6 @@ export function LoginForm() {
           {form.formState.isSubmitting ? "Signing in…" : "Sign in"}
         </Button>
       </form>
-
-      {isDevLoginEnabled ? (
-        <Button
-          type="button"
-          variant="secondary"
-          className="h-11 w-full rounded-xl"
-          onClick={onDevLogin}
-          disabled={devPending || form.formState.isSubmitting}
-        >
-          {devPending ? null : <TerminalIcon className="size-4" />}
-          {devPending ? "Signing in…" : "Continue as Dev"}
-        </Button>
-      ) : null}
 
       <div className="flex items-center gap-3">
         <Separator className="flex-1" />
