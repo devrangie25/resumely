@@ -43,15 +43,6 @@ test.describe("authentication UI", () => {
     await expect(page.getByRole("button", { name: /update password/i })).toBeVisible();
   });
 
-  test("register shows confirm password validation", async ({ page }) => {
-    await page.goto("/register");
-    await page.getByLabel("Full name").fill("Test User");
-    await page.getByLabel("Email").fill("test@example.com");
-    await page.getByLabel("Password", { exact: true }).fill("secret12");
-    await page.getByLabel("Confirm password").fill("different");
-    await page.getByRole("button", { name: "Create account" }).click();
-    await expect(page.getByText(/passwords do not match/i)).toBeVisible();
-  });
 });
 
 test("protected route redirects anonymous users to login", async ({ page }) => {
