@@ -3,8 +3,11 @@ import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
 
 import { SiteAnalytics } from "@/components/analytics/site-analytics";
 import { JsonLd } from "@/components/seo/json-ld";
+import { ThemeFavicon } from "@/components/theme/theme-favicon";
+import { ThemeScript } from "@/components/theme/theme-script";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { BRAND_ASSETS } from "@/lib/brand/assets";
 import {
   organizationJsonLd,
   softwareApplicationJsonLd,
@@ -49,6 +52,32 @@ export const metadata: Metadata = {
   ...(googleSiteVerification
     ? { verification: { google: googleSiteVerification } }
     : {}),
+  icons: {
+    icon: [
+      {
+        url: BRAND_ASSETS.favicon.light,
+        type: "image/png",
+        sizes: "32x32",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: BRAND_ASSETS.favicon.dark,
+        type: "image/png",
+        sizes: "32x32",
+        media: "(prefers-color-scheme: dark)",
+      },
+    ],
+    apple: [
+      {
+        url: BRAND_ASSETS.favicon.light,
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: BRAND_ASSETS.favicon.dark,
+        media: "(prefers-color-scheme: dark)",
+      },
+    ],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -58,6 +87,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${sourceSerif.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        <ThemeScript />
+        <link
+          rel="icon"
+          href={BRAND_ASSETS.favicon.light}
+          type="image/png"
+          sizes="32x32"
+        />
+      </head>
       <body
         className="flex min-h-full flex-col"
         suppressHydrationWarning
@@ -70,6 +108,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           ]}
         />
         <ThemeProvider>
+          <ThemeFavicon />
           {children}
           <Toaster />
         </ThemeProvider>

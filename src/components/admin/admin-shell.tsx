@@ -18,7 +18,9 @@ import {
   Users,
 } from "lucide-react";
 
+import { ResumelyLogo } from "@/components/brand/resumely-logo";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import {
   adminPrimaryNav,
   adminSettingsNav,
@@ -58,18 +60,7 @@ const settingsIcons = {
 } as const;
 
 function BrandLink({ onClick }: { onClick?: () => void }) {
-  return (
-    <Link
-      href="/admin"
-      onClick={onClick}
-      className="flex items-center gap-2 font-heading text-base font-semibold tracking-tight text-foreground"
-    >
-      <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-        <FileText className="size-4" aria-hidden />
-      </span>
-      Resumely
-    </Link>
-  );
+  return <ResumelyLogo href="/admin" onClick={onClick} heightClass="h-8 md:h-9" />;
 }
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
@@ -92,7 +83,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
               className={cn(
                 "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 active
-                  ? "bg-primary-50 text-primary"
+                  ? "bg-primary-50 text-primary dark:bg-primary/15 dark:text-primary"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
@@ -190,6 +181,7 @@ export function AdminShell({
             </form>
 
             <div className="ml-auto flex items-center gap-1 sm:gap-2">
+              <ThemeToggle />
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={

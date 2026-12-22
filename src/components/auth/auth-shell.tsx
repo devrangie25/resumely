@@ -1,10 +1,10 @@
-import Link from "next/link";
-
 import {
   AuthBrandPanel,
   type AuthShellVariant,
 } from "@/components/auth/auth-brand-panel";
 import { AuthFormEntrance } from "@/components/auth/auth-form-entrance";
+import { ResumelyLogoMark } from "@/components/brand/resumely-logo";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { cn } from "cn";
 
 export function AuthShell({
@@ -30,8 +30,11 @@ export function AuthShell({
       </a>
       <main
         id="main-content"
-        className="flex min-h-full flex-1 items-center justify-center bg-muted/35 px-4 py-8 sm:py-10 lg:py-12"
+        className="relative flex min-h-full flex-1 items-center justify-center bg-muted/35 px-4 py-8 sm:py-10 lg:py-12"
       >
+        <div className="absolute top-4 right-4 z-20 sm:top-6 sm:right-6">
+          <ThemeToggle />
+        </div>
         <div
           className={cn(
             "relative w-full max-w-5xl overflow-hidden rounded-3xl border border-border/60 bg-card shadow-[0_24px_80px_-24px_color-mix(in_srgb,var(--primary)_22%,transparent)]",
@@ -48,22 +51,19 @@ export function AuthShell({
               className="hidden min-h-[220px] lg:flex"
             />
             <section className="relative flex flex-col px-6 py-8 sm:px-10 sm:py-10 lg:px-12 lg:py-12">
-              <div className="mb-6 flex justify-center lg:justify-start">
-                <Link
+              <header className="mb-8 w-full text-left">
+                <ResumelyLogoMark
                   href="/"
-                  className="inline-flex items-center gap-2 font-heading text-lg font-semibold tracking-tight text-primary transition-opacity hover:opacity-80"
-                >
-                  Resumely
-                </Link>
-              </div>
-              <div className="mb-8 text-center lg:text-left">
+                  heightClass="h-10 w-10 sm:h-11 sm:w-11"
+                  className="mb-8"
+                />
                 <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
                   {title}
                 </h1>
                 <p className="mt-2 text-sm text-muted-foreground sm:text-base">
                   {description}
                 </p>
-              </div>
+              </header>
               <AuthBrandPanel
                 variant={variant}
                 compact
@@ -71,7 +71,7 @@ export function AuthShell({
               />
               <AuthFormEntrance className="flex flex-1 flex-col">
                 {children}
-                <p className="mt-8 text-center text-sm text-muted-foreground lg:text-left">
+                <p className="mt-8 text-left text-sm text-muted-foreground">
                   {footer}
                 </p>
               </AuthFormEntrance>
