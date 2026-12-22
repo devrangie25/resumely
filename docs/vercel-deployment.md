@@ -1,0 +1,66 @@
+# Vercel deployment
+
+This app deploys from [GitHub](https://github.com/devrangie25/resumely) via the Vercel project **resumely**.
+
+## Branch and domain mapping
+
+| Git branch | Vercel target | Domain | `APP_ENV` | `NEXT_PUBLIC_SITE_URL` |
+| --- | --- | --- | --- | --- |
+| `main` | Production | `getresumely.app` | `prod` | `https://getresumely.app` |
+| `develop` | Preview (branch domain) | `staging.getresumely.app` | `staging` | `https://staging.getresumely.app` |
+
+Other branches and pull requests get Preview deployments on `*.vercel.app` URLs and use **Preview** environment variables.
+
+## Environment variables
+
+Use two Supabase projects: **staging** keys on Preview, **production** keys on Production. See [docs/vercel-env.template.env](./vercel-env.template.env) and sync with:
+
+```bash
+npx tsx scripts/sync-vercel-env.mts preview .env.vercel.preview
+npx tsx scripts/sync-vercel-env.mts production .env.vercel.production
+```
+
+Required keys match [`.env.example`](../.env.example). Redeploy after changing `NEXT_PUBLIC_*` values.
+
+## DNS (Cloudflare)
+
+Domains use Cloudflare nameservers. In Cloudflare DNS for `getresumely.app`:
+
+| Type | Name | Content | Proxy |
+| --- | --- | --- | --- |
+| CNAME | `@` | `09da0e083a99aa2c.vercel-dns-017.com` (from Vercel verify; may change per project) | DNS only (grey cloud) |
+| CNAME | `staging` | `cname.vercel-dns.com` or project-specific CNAME from `vercel domains verify staging.getresumely.app` | DNS only |
+
+Or open the **Domain Connect** apply URL from `vercel domains verify getresumely.app` while logged into Cloudflare.
+
+Or use **Vercel Domain Connect** from the Vercel domain settings page to apply records automatically.
+
+Verify:
+
+```bash
+npx vercel domains verify getresumely.app
+npx vercel domains verify staging.getresumely.app
+```
+
+## Supabase (each hosted project)
+
+1. Apply migrations: `supabase link --project-ref <ref>` then `supabase db push` (see [AGENTS.md](../AGENTS.md); ask before production data changes).
+2. Configure auth URLs per [authentication.md](./authentication.md).
+
+## Local CLI link
+
+```bash
+npx vercel link --yes --project resumely
+```
+
+`.vercel/` is gitignored.
+
+## Node.js
+
+Production builds use Node **22** (see [`.nvmrc`](../.nvmrc)).
+
+## Supabase projects
+
+Use **separate** staging and production Supabase projects. See [supabase-hosted-setup.md](./supabase-hosted-setup.md).
+
+After creating a production project, update `.env.vercel.production` and re-run the production sync command. Until then, replace Production `NEXT_PUBLIC_SUPABASE_*` values in the Vercel dashboard.

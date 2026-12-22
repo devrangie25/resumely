@@ -50,6 +50,8 @@ Set these in the Vercel project for each target environment (Production vs Previ
 
 Point DNS for `getresumely.app` and `staging.getresumely.app` at Vercel, then add the same Supabase redirect URLs as above.
 
+Full checklist (branches, env sync script, DNS): **[docs/vercel-deployment.md](docs/vercel-deployment.md)**. **Production** deploys from **`main`**; **staging** (`staging.getresumely.app`) deploys from **`develop`** (dev).
+
 ## Cursor (agents, skills, rules)
 
 Project subagents, skills, and rules live under `.cursor/`. See [.cursor/README.md](.cursor/README.md) for how to invoke them.
