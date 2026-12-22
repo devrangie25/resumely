@@ -40,8 +40,8 @@ describe("getIndexablePublicPathsForSitemap", () => {
 describe("getSiteUrl", () => {
   it("strips trailing slashes and adds https for bare hosts", () => {
     const previous = process.env.NEXT_PUBLIC_SITE_URL;
-    process.env.NEXT_PUBLIC_SITE_URL = "https://resumely.app/";
-    expect(getSiteUrl()).toBe("https://resumely.app");
+    process.env.NEXT_PUBLIC_SITE_URL = "https://getresumely.app/";
+    expect(getSiteUrl()).toBe("https://getresumely.app");
     process.env.NEXT_PUBLIC_SITE_URL = previous;
   });
 });

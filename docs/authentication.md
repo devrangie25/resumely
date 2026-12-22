@@ -21,17 +21,20 @@ Copy from `.env.example`:
 
 - `NEXT_PUBLIC_SUPABASE_URL` — project URL
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — anon/publishable key (not the service role)
+- `APP_ENV` — `local`, `staging`, or `prod` (server-only deployment indicator)
+- `NEXT_PUBLIC_SITE_URL` — canonical origin for SEO metadata (per environment; see `.env.example`)
 
 OAuth secrets are **not** stored in this app. Configure them in the Supabase dashboard (hosted) or via env substitution in `supabase/config.toml` (local CLI).
 
 ## Supabase dashboard (hosted project)
 
 1. **Authentication → URL configuration**
-   - Site URL: production origin (e.g. `https://www.yourdomain.com`)
+   - Site URL: `https://getresumely.app`
    - Redirect URLs (add each):
      - `http://localhost:3000/auth/callback`
      - `http://127.0.0.1:3000/auth/callback`
-     - `https://www.yourdomain.com/auth/callback`
+     - `https://staging.getresumely.app/auth/callback`
+     - `https://getresumely.app/auth/callback`
 
 2. **Authentication → Providers**
    - Enable **Google** and **GitHub**

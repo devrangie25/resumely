@@ -10,7 +10,7 @@ Free web-based resume generator. Create an account, pick a template, edit your d
 ## Setup
 
 1. Use Node 22 (`nvm use`).
-2. Copy `.env.example` to `.env` and add your Supabase URL and publishable key.
+2. Copy `.env.example` to `.env` and add your Supabase URL and publishable key. Local defaults: `APP_ENV=local`, `NEXT_PUBLIC_SITE_URL=http://localhost:3000`.
 3. Install and run:
 
 ```bash
@@ -36,7 +36,19 @@ Google and GitHub use Supabase `signInWithOAuth` and `/auth/callback`. Full setu
 Quick redirect URLs to allow in Supabase:
 
 - `http://localhost:3000/auth/callback`
-- Your production origin `/auth/callback`
+- `https://staging.getresumely.app/auth/callback`
+- `https://getresumely.app/auth/callback`
+
+### Deployed environments (Vercel)
+
+Set these in the Vercel project for each target environment (Production vs Preview/staging):
+
+| Target | `APP_ENV` | `NEXT_PUBLIC_SITE_URL` |
+| --- | --- | --- |
+| Production | `prod` | `https://getresumely.app` |
+| Staging | `staging` | `https://staging.getresumely.app` |
+
+Point DNS for `getresumely.app` and `staging.getresumely.app` at Vercel, then add the same Supabase redirect URLs as above.
 
 ## Cursor (agents, skills, rules)
 
