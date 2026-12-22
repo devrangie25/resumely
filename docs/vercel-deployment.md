@@ -9,7 +9,18 @@ This app deploys from [GitHub](https://github.com/devrangie25/resumely) via the 
 | `main` | Production | `getresumely.app` | `prod` | `https://getresumely.app` |
 | `develop` | Preview (branch domain) | `staging.getresumely.app` | `staging` | `https://staging.getresumely.app` |
 
-Other branches and pull requests get Preview deployments on `*.vercel.app` URLs and use **Preview** environment variables.
+### When Vercel auto-builds
+
+Git pushes still reach Vercel for every branch, but **[vercel.json](../vercel.json)** sets `ignoreCommand` to [scripts/vercel-should-build.sh](../scripts/vercel-should-build.sh). Only these run a deployment build:
+
+| Trigger | Vercel target | Updates |
+| --- | --- | --- |
+| Push to `develop` (e.g. merge PR into `develop`) | Preview | `staging.getresumely.app` |
+| Push to `main` (e.g. merge `develop` → `main`) | Production | `getresumely.app` |
+
+Skipped (no build): feature branches, other branches, and **pull request** previews.
+
+Use GitHub branch protection on `develop` and `main` if merges should be the only way code lands on those branches. If the dashboard also has an **Ignored Build Step**, leave it empty or match this script so settings do not conflict.
 
 ## Environment variables
 
