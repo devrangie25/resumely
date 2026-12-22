@@ -17,7 +17,17 @@ npx playwright install chromium
 - `npm run test:e2e:ui` — interactive UI mode.
 - `npm run test:e2e:report` — open the HTML report.
 
-Public smoke tests run without Supabase. Authenticated tests skip automatically when local Supabase is unavailable or registration cannot complete.
+Public smoke tests need Supabase env vars so Next.js can boot (see `.env.example`). Authenticated lifecycle/gallery/audit specs skip when local Supabase is unavailable or registration cannot complete.
+
+### GitHub Actions
+
+Workflow: `.github/workflows/playwright.yml`
+
+- Runs on **pull requests** and **pushes** to `develop` and `main`.
+- Uses GitHub **Environments**: `dev` (integration / `develop`) and `prod` (`main`). Each must define:
+  - `NEXT_PUBLIC_SUPABASE_URL`
+  - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- PRs targeting `develop` use **dev** secrets; PRs targeting `main` and pushes to `main` use **prod** secrets.
 
 ## Resume lifecycle
 

@@ -6,7 +6,7 @@ test.describe("public routes", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: /your experience deserves a better resume/i,
+        name: /build a professional resume online — free/i,
       }),
     ).toBeVisible();
     await expect(
@@ -16,9 +16,9 @@ test.describe("public routes", () => {
 
   test("login page loads", async ({ page }) => {
     await page.goto("/login");
-    await expect(page.getByRole("heading", { name: /sign in/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /welcome back/i })).toBeVisible();
     await expect(page.getByLabel(/email/i)).toBeVisible();
-    await expect(page.getByLabel(/password/i)).toBeVisible();
+    await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
   });
 
   test("unauthenticated dashboard redirects to login", async ({ page }) => {
