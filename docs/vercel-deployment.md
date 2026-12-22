@@ -42,6 +42,19 @@ npx vercel domains verify getresumely.app
 npx vercel domains verify staging.getresumely.app
 ```
 
+If verify reports `certificate_missing` after DNS is correct:
+
+```bash
+npx vercel certs issue staging.getresumely.app
+npx vercel domains verify staging.getresumely.app
+```
+
+### Staging domain → `develop` branch
+
+In Vercel: **resumely** → **Settings** → **Domains** → `staging.getresumely.app` → set **Git Branch** to `develop` and save. That keeps the hostname on the latest Preview deployment from `develop` (do not use Production for staging).
+
+Until that is set, the domain can return `DEPLOYMENT_NOT_FOUND` even when DNS and SSL are valid.
+
 ## Supabase (each hosted project)
 
 1. Apply migrations: `supabase link --project-ref <ref>` then `supabase db push` (see [AGENTS.md](../AGENTS.md); ask before production data changes).
