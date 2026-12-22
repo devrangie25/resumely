@@ -15,15 +15,18 @@ export function DownloadPdfButton({
   content,
   templateId,
   title,
+  onDownloadStart,
 }: {
   resumeId?: string;
   content: ResumeContent;
   templateId: TemplateId;
   title: string;
+  onDownloadStart?: () => void;
 }) {
   const [pending, setPending] = useState(false);
 
   async function handleDownload() {
+    onDownloadStart?.();
     setPending(true);
     try {
       const blob = await generateResumePdfBlob({ content, templateId });

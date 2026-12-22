@@ -3,12 +3,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 
+import { PasswordField } from "@/components/auth/password-field";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { resetPasswordSchema } from "@/lib/auth/schemas";
 import { createClient } from "@/lib/supabase/client";
 
@@ -20,7 +19,10 @@ export function ResetPasswordForm() {
   const form = useForm<ResetValues>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { password: "", confirmPassword: "" },
+    mode: "onTouched",
   });
+
+  const passwordValue = useWatch({ control: form.control, name: "password", defaultValue: "" });
 
   async function onSubmit(values: ResetValues) {
     setFormError(null);
@@ -39,38 +41,34 @@ export function ResetPasswordForm() {
   }
 
   return (
-    <form className="grid gap-4" onSubmit={form.handleSubmit(onSubmit)}>
-      <div className="grid gap-1.5">
-        <Label htmlFor="password">New password</Label>
-        <Input
-          id="password"
-          type="password"
-          autoComplete="new-password"
-          {...form.register("password")}
-        />
-        {form.formState.errors.password ? (
-          <p className="text-sm text-destructive">
-            {form.formState.errors.password.message}
-          </p>
-        ) : null}
-      </div>
-      <div className="grid gap-1.5">
-        <Label htmlFor="confirmPassword">Confirm password</Label>
-        <Input
-          id="confirmPassword"
-          type="password"
-          autoComplete="new-password"
-          {...form.register("confirmPassword")}
-        />
-        {form.formState.errors.confirmPassword ? (
-          <p className="text-sm text-destructive">
-            {form.formState.errors.confirmPassword.message}
-          </p>
-        ) : null}
-      </div>
-      {formError ? <p className="text-sm text-destructive">{formError}</p> : null}
-      <Button type="submit" disabled={form.formState.isSubmitting}>
-        {form.formState.isSubmitting ? "Updating..." : "Update password"}
+    <form className="grid gap-4" onSubmit={form.handleSubmit(onSubmit)} noValidate>
+      <PasswordField
+        id="password"
+        label="New password"
+        autoComplete="new-password"
+        registration={form.register("password")}
+        error={form.formState.errors.password}
+        showStrength
+        strengthValue={passwordValue}
+      />
+      <PasswordField
+        id="confirmPassword"
+        label="Confirm password"
+        autoComplete="new-password"
+        registration={form.register("confirmPassword")}
+        error={form.formState.errors.confirmPassword}
+      />
+      {formError ? (
+        <p className="text-sm text-destructive" role="alert">
+          {formError}
+        </p>
+      ) : null}
+      <Button
+        type="submit"
+        className="h-11 w-full rounded-xl text-base font-medium transition-transform motion-safe:hover:-translate-y-px"
+        disabled={form.formState.isSubmitting}
+      >
+        {form.formState.isSubmitting ? "Updating…" : "Update password"}
       </Button>
     </form>
   );

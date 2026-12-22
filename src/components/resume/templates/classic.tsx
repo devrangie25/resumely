@@ -11,6 +11,7 @@ import {
   type SectionId,
   type TemplateId,
 } from "@/lib/resume/schema";
+import { sectionGapClass } from "@/lib/resume/layout";
 import { resolveTheme } from "@/lib/resume/theme";
 import { getVisibleSections } from "@/lib/resume/visibility";
 import { cn } from "@/lib/utils";
@@ -74,8 +75,8 @@ function ExperienceList({
     <div className={compact ? "space-y-2.5" : "space-y-3"}>
       {content.experience.map((item) => (
         <div key={item.id} data-resume-block="">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="font-semibold">
+          <div className="flex min-w-0 items-baseline justify-between gap-3">
+            <p className="min-w-0 break-words font-semibold">
               {joinNonEmpty([item.title, item.company], ", ")}
             </p>
             <p className="shrink-0 text-[10.5px]">
@@ -242,6 +243,10 @@ function SectionBody({
           ))}
         </div>
       );
+    default: {
+      const _exhaustive: never = section;
+      return _exhaustive;
+    }
   }
 }
 
@@ -257,7 +262,7 @@ export function ClassicTemplate({
   const contacts = contactItems(content);
   const compact = theme.classicLayout === "timeline";
   const spacious = theme.classicLayout === "academic";
-  const gap = spacious ? "mt-6" : compact ? "mt-3.5" : "mt-4";
+  const gap = spacious ? "mt-6" : compact ? "mt-3.5" : sectionGapClass;
 
   const body = sections.map((section) => (
     <section key={section} data-resume-block="" className={gap}>
@@ -342,7 +347,7 @@ export function ClassicTemplate({
   return (
     <article
       className={cn(
-        "font-serif text-zinc-900",
+        "min-w-0 font-serif text-zinc-900",
         compact ? "text-[11px] leading-snug" : "text-[11.5px] leading-relaxed",
         spacious && "leading-7",
       )}
@@ -389,12 +394,14 @@ export function ClassicTemplate({
           </h1>
         )}
         {content.personal.headline ? (
-          <p className="mt-2 text-[12px] italic text-zinc-700">
+          <p className="mt-2 break-words text-[12px] italic text-zinc-700">
             {content.personal.headline}
           </p>
         ) : null}
         {contacts.length ? (
-          <p className="mt-2 text-[10.5px] text-zinc-700">{contacts.join("  ·  ")}</p>
+          <p className="mt-2 break-words text-[10.5px] text-zinc-700">
+            {contacts.join("  ·  ")}
+          </p>
         ) : null}
       </header>
       {body}

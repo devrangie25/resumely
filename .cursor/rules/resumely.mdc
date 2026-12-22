@@ -1,0 +1,44 @@
+---
+description: Resumely project conventions — stack, architecture, and agent workflow
+alwaysApply: true
+---
+
+# Resumely
+
+Full reference: [AGENTS.md](AGENTS.md). If AGENTS.md conflicts with the code, trust the code and update AGENTS.md.
+
+## Stack (do not improvise)
+
+- **npm** only (no pnpm/yarn). **Next.js 16** App Router, React 19, TypeScript strict, `@/*` → `src/*`.
+- **Supabase** (no ORM): server code uses `@/lib/supabase/server`; client components use `@/lib/supabase/client` only.
+- UI: Tailwind v4, shadcn `base-nova`, `@base-ui/react`. Forms: `react-hook-form` + Zod 3.
+
+## Where code lives
+
+- Routes: `src/app/`. Mutations: `"use server"` in `src/lib/*/actions.ts`.
+- Session guards: `src/proxy.ts` → `updateSession`. **New public routes** must be added to `isPublicPath` or they require login.
+- DB changes: `supabase/migrations/` + update `src/lib/supabase/database.types.ts`. Ask before remote migrations or production data changes.
+
+## Implementation defaults
+
+```typescript
+// Server action shape
+const { data: claims } = await supabase.auth.getClaims();
+// scope by user id, Zod safeParse, return { error: string | null } or redirect()
+// revalidatePath(...) after writes
+```
+
+- Default to **Server Components**; `"use client"` only for interactivity, effects, or browser APIs.
+- Secrets and auth checks stay on the server; never use client checks as the security boundary.
+- Resume writes: `resumeContentSchema`. Profile writes: `profileSchema`. Template ids: `isTemplateId` + SQL constraint.
+- Switches on unions: `never` in the default arm. Keep diffs small; match local style (double quotes + semicolons in app code).
+
+## Ask first
+
+Auth, RLS, storage policies, grants, admin RPCs, PDF pipeline, or server-action public API changes.
+
+## Verify
+
+- `npm test` when unit-tested logic changes; `npm run test:e2e` when user flows or auth routing change
+- `npm run lint` on code edits
+- `npm run build` when types, server actions, or routing change (no separate `typecheck` script)

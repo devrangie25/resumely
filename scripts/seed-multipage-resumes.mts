@@ -27,9 +27,12 @@ const supabase = createClient(
   env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
 );
 
+const seedEmail = env.SEED_USER_EMAIL ?? "dev@resumely.local";
+const seedPassword = env.SEED_USER_PASSWORD ?? "devpassword123";
+
 const { data: auth, error: authError } = await supabase.auth.signInWithPassword({
-  email: env.NEXT_PUBLIC_DEV_LOGIN_EMAIL,
-  password: env.NEXT_PUBLIC_DEV_LOGIN_PASSWORD,
+  email: seedEmail,
+  password: seedPassword,
 });
 
 if (authError || !auth.user) {

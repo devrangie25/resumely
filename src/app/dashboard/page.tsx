@@ -1,10 +1,16 @@
+import { formatDistanceToNow } from "date-fns";
+import type { Metadata } from "next";
+
 import { AppHeader } from "@/components/app-header";
 import { CreateResumeButton } from "@/components/dashboard/create-resume-button";
 import { ResumeList } from "@/components/dashboard/resume-list";
+import { GuestMigrationHost } from "@/components/guest/guest-migration-host";
+import { privateAppMetadata } from "@/lib/seo/metadata";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = {
-  title: "Dashboard · Resumely",
+export const metadata: Metadata = {
+  title: "Dashboard",
+  ...privateAppMetadata,
 };
 
 export default async function DashboardPage() {
@@ -38,10 +44,13 @@ export default async function DashboardPage() {
               title: resume.title,
               templateId: resume.template_id,
               updatedAt: resume.updated_at,
+              updatedLabel: formatDistanceToNow(new Date(resume.updated_at), {
+                addSuffix: true,
+              }),
             }))}
           />
         ) : (
-          <div className="mt-12 rounded-xl border border-dashed p-10 text-center">
+          <div className="mt-12 rounded-xl border border-dashed bg-card p-10 text-center">
             <h2 className="font-heading text-lg font-medium">No resumes yet</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
               Start with a clean template, add your experience, and download a
@@ -52,6 +61,7 @@ export default async function DashboardPage() {
             </div>
           </div>
         )}
+        <GuestMigrationHost />
       </main>
     </div>
   );

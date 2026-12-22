@@ -11,6 +11,7 @@ import {
   type SectionId,
   type TemplateId,
 } from "@/lib/resume/schema";
+import { sectionGapClass } from "@/lib/resume/layout";
 import { resolveTheme } from "@/lib/resume/theme";
 import { getVisibleSections } from "@/lib/resume/visibility";
 import { cn } from "@/lib/utils";
@@ -69,8 +70,10 @@ function SectionBody({
         <div className="space-y-5">
           {content.experience.map((item) => (
             <div key={item.id} data-resume-block="">
-              <div className="flex items-baseline justify-between gap-4">
-                <p className="text-[13px] font-medium text-zinc-950">{item.title}</p>
+              <div className="flex min-w-0 items-baseline justify-between gap-4">
+                <p className="min-w-0 break-words text-[13px] font-medium text-zinc-950">
+                  {item.title}
+                </p>
                 <p className="shrink-0 text-[10.5px] text-zinc-500">
                   {dateRange(item.startDate, item.endDate, item.current)}
                 </p>
@@ -155,6 +158,10 @@ function SectionBody({
           {joinNonEmpty([item.name, item.title, item.company, item.email, item.phone])}
         </p>
       ));
+    default: {
+      const _exhaustive: never = section;
+      return _exhaustive;
+    }
   }
 }
 
@@ -219,7 +226,7 @@ export function MinimalTemplate({
     return (
       <article
         className={cn(
-          "text-[11.5px] leading-relaxed text-zinc-800",
+          "min-w-0 text-[11.5px] leading-relaxed text-zinc-800",
           serif ? "font-serif" : "font-sans",
         )}
       >
@@ -237,7 +244,7 @@ export function MinimalTemplate({
         <div className="grid grid-cols-[1.4fr_0.6fr] gap-8">
           <div>
             {mainSections.map((section) => (
-              <section key={section} data-resume-block="" className="mt-6 first:mt-0">
+              <section key={section} data-resume-block="" className={cn(sectionGapClass, "first:mt-0")}>
                 <Heading id={section} theme={theme} />
                 <SectionBody content={content} section={section} theme={theme} />
               </section>
@@ -245,7 +252,7 @@ export function MinimalTemplate({
           </div>
           <aside>
             {sideSections.map((section) => (
-              <section key={section} data-resume-block="" className="mt-6 first:mt-0">
+              <section key={section} data-resume-block="" className={cn(sectionGapClass, "first:mt-0")}>
                 <Heading id={section} theme={theme} />
                 <SectionBody content={content} section={section} theme={theme} />
               </section>
@@ -273,7 +280,7 @@ export function MinimalTemplate({
             </div>
           </header>
           {sections.map((section) => (
-            <section key={section} data-resume-block="" className="mt-7">
+            <section key={section} data-resume-block="" className={sectionGapClass}>
               <Heading id={section} theme={theme} />
               <SectionBody content={content} section={section} theme={theme} />
             </section>
@@ -313,7 +320,7 @@ export function MinimalTemplate({
         </header>
         <div className="px-10 py-8">
           {sections.map((section) => (
-            <section key={section} data-resume-block="" className="mt-7 first:mt-0">
+            <section key={section} data-resume-block="" className={cn(sectionGapClass, "first:mt-0")}>
               <Heading id={section} theme={theme} />
               <SectionBody content={content} section={section} theme={theme} />
             </section>
@@ -348,7 +355,7 @@ export function MinimalTemplate({
         </header>
         <div className="px-10 py-8">
           {sections.map((section) => (
-            <section key={section} data-resume-block="" className="mt-7 first:mt-0">
+            <section key={section} data-resume-block="" className={cn(sectionGapClass, "first:mt-0")}>
               <Heading id={section} theme={theme} />
               <SectionBody content={content} section={section} theme={theme} />
             </section>
@@ -446,7 +453,7 @@ export function MinimalTemplate({
       </header>
 
       {sections.map((section) => (
-        <section key={section} data-resume-block="" className="mt-7">
+        <section key={section} data-resume-block="" className={sectionGapClass}>
           <Heading
             id={section}
             theme={theme}

@@ -1,31 +1,40 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { MailIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 
+import { PasswordField } from "@/components/auth/password-field";
 import { SocialButtons } from "@/components/auth/social-buttons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { getSafeRedirectPath } from "@/lib/auth/safe-redirect";
 import { registerSchema } from "@/lib/auth/schemas";
 import { createClient } from "@/lib/supabase/client";
 
 type RegisterValues = z.infer<typeof registerSchema>;
 
+const authFieldClass =
+  "h-11 rounded-xl bg-muted/60 px-3.5 transition-[box-shadow,border-color,background-color] focus-visible:bg-background";
+
 export function RegisterForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = getSafeRedirectPath(searchParams.get("next"));
   const [formError, setFormError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
 
   const form = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { fullName: "", email: "", password: "" },
+    defaultValues: { fullName: "", email: "", password: "", confirmPassword: "" },
+    mode: "onTouched",
   });
+
+  const passwordValue = useWatch({ control: form.control, name: "password", defaultValue: "" });
 
   async function onSubmit(values: RegisterValues) {
     setFormError(null);
@@ -36,7 +45,7 @@ export function RegisterForm() {
       password: values.password,
       options: {
         data: { full_name: values.fullName },
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
       },
     });
 
@@ -50,30 +59,24 @@ export function RegisterForm() {
       return;
     }
 
-    router.push("/dashboard");
+    router.push(nextPath);
     router.refresh();
   }
 
   return (
     <div className="grid gap-6">
-      <SocialButtons />
-      <div className="flex items-center gap-3">
-        <Separator className="flex-1" />
-        <span className="text-xs uppercase tracking-wide text-muted-foreground">
-          or email
-        </span>
-        <Separator className="flex-1" />
-      </div>
-      <form className="grid gap-4" onSubmit={form.handleSubmit(onSubmit)}>
+      <form className="grid gap-4" onSubmit={form.handleSubmit(onSubmit)} noValidate>
         <div className="grid gap-1.5">
           <Label htmlFor="fullName">Full name</Label>
           <Input
             id="fullName"
             autoComplete="name"
+            aria-invalid={form.formState.errors.fullName ? true : undefined}
+            className={authFieldClass}
             {...form.register("fullName")}
           />
           {form.formState.errors.fullName ? (
-            <p className="text-sm text-destructive">
+            <p className="text-sm text-destructive" role="alert">
               {form.formState.errors.fullName.message}
             </p>
           ) : null}
@@ -84,35 +87,58 @@ export function RegisterForm() {
             id="email"
             type="email"
             autoComplete="email"
+            aria-invalid={form.formState.errors.email ? true : undefined}
+            className={authFieldClass}
             {...form.register("email")}
           />
           {form.formState.errors.email ? (
-            <p className="text-sm text-destructive">
+            <p className="text-sm text-destructive" role="alert">
               {form.formState.errors.email.message}
             </p>
           ) : null}
         </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="password">Password</Label>
-          <Input
-            id="password"
-            type="password"
-            autoComplete="new-password"
-            {...form.register("password")}
-          />
-          {form.formState.errors.password ? (
-            <p className="text-sm text-destructive">
-              {form.formState.errors.password.message}
-            </p>
-          ) : null}
-        </div>
-        {formError ? <p className="text-sm text-destructive">{formError}</p> : null}
-        {info ? <p className="text-sm text-muted-foreground">{info}</p> : null}
-        <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting ? null : <MailIcon />}
-          {form.formState.isSubmitting ? "Creating account..." : "Create account"}
+        <PasswordField
+          id="password"
+          label="Password"
+          autoComplete="new-password"
+          registration={form.register("password")}
+          error={form.formState.errors.password}
+          showStrength
+          strengthValue={passwordValue}
+        />
+        <PasswordField
+          id="confirmPassword"
+          label="Confirm password"
+          autoComplete="new-password"
+          registration={form.register("confirmPassword")}
+          error={form.formState.errors.confirmPassword}
+        />
+        {formError ? (
+          <p className="text-sm text-destructive" role="alert">
+            {formError}
+          </p>
+        ) : null}
+        {info ? (
+          <p className="rounded-xl border border-border/80 bg-muted/40 px-3 py-2 text-sm text-muted-foreground" role="status">
+            {info}
+          </p>
+        ) : null}
+        <Button
+          type="submit"
+          className="h-11 w-full rounded-xl text-base font-medium transition-transform motion-safe:hover:-translate-y-px"
+          disabled={form.formState.isSubmitting}
+        >
+          {form.formState.isSubmitting ? "Creating account…" : "Create account"}
         </Button>
       </form>
+
+      <div className="flex items-center gap-3">
+        <Separator className="flex-1" />
+        <span className="text-xs text-muted-foreground">or continue with</span>
+        <Separator className="flex-1" />
+      </div>
+
+      <SocialButtons nextPath={nextPath} />
     </div>
   );
 }

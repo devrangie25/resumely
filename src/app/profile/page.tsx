@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AppHeader } from "@/components/app-header";
+import { ConnectedAccounts } from "@/components/profile/connected-accounts";
 import { CredentialsForm } from "@/components/profile/credentials-form";
 import { ProfileEditor } from "@/components/profile/profile-editor";
 import { buttonVariants } from "@/components/ui/button";
@@ -11,14 +13,20 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { getConnectedIdentityProviders } from "@/lib/auth/identities";
 import { getProfile } from "@/lib/profile/actions";
+import { privateAppMetadata } from "@/lib/seo/metadata";
 
-export const metadata = {
-  title: "Profile · Resumely",
+export const metadata: Metadata = {
+  title: "Profile",
+  ...privateAppMetadata,
 };
 
 export default async function ProfilePage() {
-  const { profile, email } = await getProfile();
+  const [{ profile, email }, identityProviders] = await Promise.all([
+    getProfile(),
+    getConnectedIdentityProviders(),
+  ]);
 
   return (
     <div className="flex min-h-full flex-col">
@@ -63,6 +71,19 @@ export default async function ProfilePage() {
             </CardHeader>
             <CardContent>
               <ProfileEditor profile={profile} authEmail={email} />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Sign-in methods</CardTitle>
+              <CardDescription>
+                OAuth providers linked to this account. Link more while signed in —
+                accounts are never merged by email alone.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ConnectedAccounts identityProviders={identityProviders} />
             </CardContent>
           </Card>
 

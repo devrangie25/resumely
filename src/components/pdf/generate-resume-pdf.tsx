@@ -1,6 +1,11 @@
 import { createRoot } from "react-dom/client";
 
 import { ResumePreview } from "@/components/resume/resume-preview";
+import {
+  PAGE_HEIGHT_MM,
+  PAGE_WIDTH_MM,
+  measureA4PagePx,
+} from "@/lib/resume/layout";
 import { paginateResume } from "@/lib/resume/page-breaks";
 import type { ResumeContent, TemplateId } from "@/lib/resume/schema";
 
@@ -44,8 +49,8 @@ export async function generateResumePdfBlob({
   document.body.appendChild(host);
 
   const ruler = document.createElement("div");
-  ruler.style.width = "210mm";
-  ruler.style.height = "297mm";
+  ruler.style.width = `${PAGE_WIDTH_MM}mm`;
+  ruler.style.height = `${PAGE_HEIGHT_MM}mm`;
   host.appendChild(ruler);
 
   const mount = document.createElement("div");
@@ -67,8 +72,7 @@ export async function generateResumePdfBlob({
       throw new Error("Resume preview did not render.");
     }
 
-    const pageWidth = ruler.offsetWidth;
-    const pageHeight = ruler.offsetHeight;
+    const { width: pageWidth, height: pageHeight } = measureA4PagePx(ruler);
 
     const backgroundColor = getComputedStyle(sheet).backgroundColor || "#ffffff";
     const frame = document.createElement("div");
@@ -97,7 +101,7 @@ export async function generateResumePdfBlob({
       });
       const image = canvas.toDataURL("image/png");
       if (index > 0) pdf.addPage();
-      pdf.addImage(image, "PNG", 0, 0, 210, 297);
+      pdf.addImage(image, "PNG", 0, 0, PAGE_WIDTH_MM, PAGE_HEIGHT_MM);
     }
 
     return pdf.output("blob");

@@ -18,7 +18,7 @@ export async function AppHeader({ email }: { email?: string }) {
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4">
         <Link
           href="/dashboard"
-          className="font-heading text-base font-semibold tracking-tight"
+          className="font-heading text-base font-semibold tracking-tight text-primary"
         >
           Resumely
         </Link>

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -8,10 +9,12 @@ import { SendResumeButton } from "@/components/resume/send-resume-button";
 import { buttonVariants } from "@/components/ui/button";
 import { parseResumeContent } from "@/lib/resume/defaults";
 import { isTemplateId, type TemplateId } from "@/lib/resume/schema";
+import { privateAppMetadata } from "@/lib/seo/metadata";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = {
-  title: "Preview resume · Resumely",
+export const metadata: Metadata = {
+  title: "Preview resume",
+  ...privateAppMetadata,
 };
 
 export default async function PreviewResumePage({
@@ -38,7 +41,7 @@ export default async function PreviewResumePage({
   const content = parseResumeContent(resume.content);
 
   return (
-    <div className="flex min-h-full flex-col bg-zinc-100">
+    <div className="flex min-h-full flex-col bg-muted">
       <AppHeader email={userData.user?.email} />
       <div className="sticky top-[var(--app-header-height)] z-20 border-b bg-background/95 backdrop-blur-sm">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-3 py-3 sm:px-4">
@@ -56,7 +59,7 @@ export default async function PreviewResumePage({
           <div className="flex shrink-0 flex-wrap justify-end gap-2">
             <Link
               href={`/resumes/${resume.id}/edit`}
-              className={buttonVariants({ variant: "outline", size: "sm" })}
+              className={buttonVariants({ variant: "outline" })}
             >
               Edit
             </Link>
