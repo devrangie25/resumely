@@ -113,7 +113,7 @@ Checked-in types are `src/lib/supabase/database.types.ts`. There is no npm scrip
 
 ## 7. Security
 
-- Never commit `.env`, `.env.local`, keys, or tokens. `.gitignore` ignores `.env*` except `.env.example`. Change `.env.example` only when a new variable is required, and use placeholders.
+- Never commit `.env` or other local env files, keys, or tokens. `.gitignore` ignores `.env*` except `.env.example`. For local dev, copy `.env.example` to `.env`. Change `.env.example` only when a new variable is required, and use placeholders.
 - Server-only secrets: `RESEND_API_KEY`, `SUPERADMIN_EMAILS`. Do not prefix them with `NEXT_PUBLIC_`.
 - `NEXT_PUBLIC_ENABLE_DEV_LOGIN` must stay off in production. Dev credentials belong in env and local seed, not in new source or docs.
 - Do not commit real account passwords in `supabase/seed.sql`. `supabase db reset` runs that file as SQL and cannot read environment variables. Local admin access should use `SUPERADMIN_EMAILS` or `app_metadata.role` on the local dev user. The current seed still embeds a cloud-linked superadmin password; do not copy it into docs, logs, or new files.

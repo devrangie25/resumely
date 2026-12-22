@@ -10,7 +10,7 @@ Free web-based resume generator. Create an account, pick a template, edit your d
 ## Setup
 
 1. Use Node 22 (`nvm use`).
-2. Copy `.env.example` to `.env.local` and add your Supabase URL and publishable key.
+2. Copy `.env.example` to `.env` and add your Supabase URL and publishable key.
 3. Install and run:
 
 ```bash

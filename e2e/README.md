@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-1. `.env.local` with Supabase URL and publishable key (see `.env.example`).
+1. `.env` with Supabase URL and publishable key (see `.env.example`).
 2. Local Supabase: `npx supabase start` and `npx supabase db reset` for authenticated flows.
 3. `NEXT_PUBLIC_ENABLE_DEV_LOGIN=true` for the dev-login E2E (`e2e/auth.spec.ts`).
 
@@ -57,4 +57,4 @@ Output: `test-results/pages-gallery/manifest.json`, `report.md`, per-template PN
 npm run test:e2e -- e2e/template-layout-audit.spec.ts
 ```
 
-Requires local Supabase (`npx supabase start`) and `.env.local` pointed at it. This spec is slow (~several minutes) because it generates 22 PDFs in the browser.
+Requires local Supabase (`npx supabase start`) and `.env` pointed at it. This spec is slow (~several minutes) because it generates 22 PDFs in the browser.
