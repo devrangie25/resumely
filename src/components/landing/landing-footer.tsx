@@ -22,6 +22,7 @@ const RESOURCE_LINKS: FooterLink[] = [
   { href: "/#faq", label: "FAQ" },
   { href: "/#templates", label: "Browse templates" },
   { href: "/privacy", label: "Privacy Policy" },
+  { href: "/terms", label: "Terms of Use" },
 ];
 
 const ACCOUNT_LINKS: FooterLink[] = [

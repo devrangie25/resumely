@@ -50,16 +50,26 @@ export default function PrivacyPolicyPage() {
             <p className="mt-3 text-sm text-muted-foreground">
               Last updated: {PRIVACY_POLICY_LAST_UPDATED}
             </p>
-            <Link
-              href="/"
-              className={buttonVariants({
-                variant: "outline",
-                size: "sm",
-                className: "mt-6",
-              })}
-            >
-              Back to home
-            </Link>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                href="/"
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "sm",
+                })}
+              >
+                Back to home
+              </Link>
+              <Link
+                href="/terms"
+                className={buttonVariants({
+                  variant: "ghost",
+                  size: "sm",
+                })}
+              >
+                Terms of Use
+              </Link>
+            </div>
           </div>
         </div>
       </section>

@@ -11,6 +11,11 @@ export function isPrivacyPolicyPublished(): boolean {
   return getPrivacyContactEmail() !== null;
 }
 
+/** Same publication gate as the Privacy Policy (shared legal contact inbox). */
+export function isTermsOfUsePublished(): boolean {
+  return isPrivacyPolicyPublished();
+}
+
 /** Optional registered business or legal entity name shown in legal pages. */
 export function getLegalEntityName(): string | null {
   const raw = process.env.NEXT_PUBLIC_LEGAL_ENTITY_NAME?.trim();

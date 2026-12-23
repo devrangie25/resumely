@@ -16,6 +16,15 @@ export function PrivacyContactDetails() {
         <p className="font-medium text-foreground">Resumely</p>
       )}
       <p className="mt-2 text-muted-foreground">
+        Terms of Use:{" "}
+        <Link
+          href="/terms"
+          className="font-medium text-foreground underline decoration-border underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          {siteUrl}/terms
+        </Link>
+      </p>
+      <p className="mt-2 text-muted-foreground">
         Service website:{" "}
         <Link
           href="/"

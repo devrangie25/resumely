@@ -1,9 +1,6 @@
-import type {
-  PrivacyPolicyBlock,
-  PrivacyPolicySection,
-} from "@/lib/legal/privacy-policy";
+import type { LegalBlock, LegalSection } from "@/lib/legal/document";
 
-function renderBlock(block: PrivacyPolicyBlock, index: number) {
+function renderBlock(block: LegalBlock, index: number) {
   switch (block.type) {
     case "paragraph":
       return (
@@ -39,7 +36,7 @@ function renderBlock(block: PrivacyPolicyBlock, index: number) {
 }
 
 type LegalDocumentBodyProps = {
-  sections: PrivacyPolicySection[];
+  sections: LegalSection[];
   contactSlot?: React.ReactNode;
 };
 
