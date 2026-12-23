@@ -1,15 +1,10 @@
+import type { LegalBlock, LegalSection } from "@/lib/legal/document";
+import { legalDocumentTocItems } from "@/lib/legal/document";
+
 export const PRIVACY_POLICY_LAST_UPDATED = "December 21, 2026";
 
-export type PrivacyPolicyBlock =
-  | { type: "paragraph"; text: string }
-  | { type: "list"; items: string[] }
-  | { type: "subheading"; text: string };
-
-export type PrivacyPolicySection = {
-  id: string;
-  title: string;
-  blocks: PrivacyPolicyBlock[];
-};
+export type PrivacyPolicyBlock = LegalBlock;
+export type PrivacyPolicySection = LegalSection;
 
 /**
  * Privacy policy text aligned with Resumely's current implementation.
@@ -368,5 +363,5 @@ export const PRIVACY_POLICY_SECTIONS: PrivacyPolicySection[] = [
 ];
 
 export function privacyPolicyTocItems(): { id: string; title: string }[] {
-  return PRIVACY_POLICY_SECTIONS.map(({ id, title }) => ({ id, title }));
+  return legalDocumentTocItems(PRIVACY_POLICY_SECTIONS);
 }

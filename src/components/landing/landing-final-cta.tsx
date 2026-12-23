@@ -27,7 +27,7 @@ export function LandingFinalCta() {
                   size: "lg",
                   variant: "secondary",
                   className:
-                    "bg-white text-primary hover:bg-primary-50",
+                    "border-0 bg-white text-primary-700 hover:bg-primary-50 hover:text-primary-800 dark:bg-white dark:text-primary-700 dark:hover:bg-primary-100 dark:hover:text-primary-800",
                 })}
               >
                 Create your resume for free

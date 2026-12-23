@@ -1,12 +1,10 @@
 import Link from "next/link";
 
+import { ResumelyLogo } from "@/components/brand/resumely-logo";
 import { ScrollReveal } from "@/components/landing/scroll-reveal";
 
 const linkClassName =
   "inline-block rounded-sm py-1 text-sm text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
-
-const brandLinkClassName =
-  "inline-block rounded-sm font-heading text-lg font-semibold tracking-tight text-primary transition-opacity duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 type FooterLink = {
   href: string;
@@ -24,6 +22,7 @@ const RESOURCE_LINKS: FooterLink[] = [
   { href: "/#faq", label: "FAQ" },
   { href: "/#templates", label: "Browse templates" },
   { href: "/privacy", label: "Privacy Policy" },
+  { href: "/terms", label: "Terms of Use" },
 ];
 
 const ACCOUNT_LINKS: FooterLink[] = [
@@ -69,9 +68,7 @@ export function LandingFooter() {
         <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
             <div className="min-w-0 sm:col-span-2 lg:col-span-5">
-              <Link href="/" className={brandLinkClassName}>
-                Resumely
-              </Link>
+              <ResumelyLogo href="/" heightClass="h-5 min-[400px]:h-6 sm:h-7" />
               <p className="mt-3 font-heading text-sm font-medium leading-snug text-foreground sm:text-base">
                 Build a professional resume. Create better opportunities.
               </p>

@@ -30,7 +30,7 @@ export function RegisterForm() {
 
   const form = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { fullName: "", email: "", password: "", confirmPassword: "" },
+    defaultValues: { fullName: "", email: "", password: "" },
     mode: "onTouched",
   });
 
@@ -105,13 +105,6 @@ export function RegisterForm() {
           error={form.formState.errors.password}
           showStrength
           strengthValue={passwordValue}
-        />
-        <PasswordField
-          id="confirmPassword"
-          label="Confirm password"
-          autoComplete="new-password"
-          registration={form.register("confirmPassword")}
-          error={form.formState.errors.confirmPassword}
         />
         {formError ? (
           <p className="text-sm text-destructive" role="alert">

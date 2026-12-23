@@ -79,7 +79,7 @@ export function ResumePreview({
         theme.fullBleed ? "p-0" : sheetPaddingClass,
         className,
       )}
-      style={{ backgroundColor: theme.pageBg }}
+      style={{ backgroundColor: theme.pageBg, colorScheme: "light" }}
     >
       {family === "modern" ? (
         <ModernTemplate content={content} variant={templateId} />

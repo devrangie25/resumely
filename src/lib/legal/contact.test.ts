@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   getPrivacyContactEmail,
   isPrivacyPolicyPublished,
+  isTermsOfUsePublished,
 } from "@/lib/legal/contact";
 
 describe("privacy contact", () => {
@@ -19,6 +20,7 @@ describe("privacy contact", () => {
     process.env.NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL = "other@example.com";
     expect(getPrivacyContactEmail()).toBe("privacy@resumely.test");
     expect(isPrivacyPolicyPublished()).toBe(true);
+    expect(isTermsOfUsePublished()).toBe(true);
   });
 
   it("returns null when unset", () => {
@@ -26,5 +28,6 @@ describe("privacy contact", () => {
     delete process.env.NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL;
     expect(getPrivacyContactEmail()).toBeNull();
     expect(isPrivacyPolicyPublished()).toBe(false);
+    expect(isTermsOfUsePublished()).toBe(false);
   });
 });
