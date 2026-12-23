@@ -232,7 +232,7 @@ export const PRIVACY_POLICY_SECTIONS: PrivacyPolicySection[] = [
       },
       {
         type: "paragraph",
-        text: "Authorized superadministrators can access aggregated usage dashboards and a directory of registered users (profile fields such as name and email) to operate the Service. This access is enforced in application code and database policies and is not available to regular users.",
+        text: "Authorized administrators can access aggregated usage dashboards and a directory of registered users (profile fields such as name and email) to operate the Service. This access is enforced in application code and database policies and is not available to regular users.",
       },
       {
         type: "paragraph",
@@ -276,7 +276,7 @@ export const PRIVACY_POLICY_SECTIONS: PrivacyPolicySection[] = [
       },
       {
         type: "paragraph",
-        text: "Secrets such as email API keys and superadmin configuration are kept in server environment variables, not exposed to browsers. Client-side code does not replace server authorization.",
+        text: "Secrets such as email API keys and admin configuration are kept in server environment variables, not exposed to browsers. Client-side code does not replace server authorization.",
       },
       {
         type: "paragraph",

@@ -40,7 +40,7 @@ Before diving into specific techniques, it helps to understand the foundational 
 
 Resumely is a free resume builder. Users register, edit a resume, pick a template, preview it, download a PDF, and optionally email that PDF. There is no subscription or billing code.
 
-Primary users are job applicants and students. Authenticated users own resumes and a profile. `/admin` is limited to superadmins.
+Primary users are job applicants and students. Authenticated users own resumes and a profile. `/admin` is limited to admins.
 
 ## 3. Verified technology stack
 
@@ -75,13 +75,13 @@ Routes:
 
 - Public: `/`, `/privacy`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/*`
 - Signed-in: `/dashboard`, `/profile`, `/resumes/[id]/edit`, `/resumes/[id]/preview`
-- Superadmin: `/admin`
+- Admin: `/admin`
 
 Server Components and route handlers call `createClient()` from `@/lib/supabase/server`. Client Components call `createClient()` from `@/lib/supabase/client`. Keep those two modules separate.
 
 Mutations live in `"use server"` modules (`src/lib/resume/actions.ts`, `src/lib/profile/actions.ts`, `src/lib/resume/email.ts`). They authenticate with `supabase.auth.getClaims()`, scope queries with the user id, validate with Zod, and return `{ error: string | null }` or `redirect()`. Revalidate the affected paths after writes.
 
-`src/proxy.ts` delegates to `updateSession` in `src/lib/supabase/proxy.ts`. Unauthenticated users are sent to `/login?next=`. Signed-in users are sent from login/register to `/dashboard`. `/admin` also checks `isSuperAdmin`. A new public route must be added to `isPublicPath` or it will require login.
+`src/proxy.ts` delegates to `updateSession` in `src/lib/supabase/proxy.ts`. Unauthenticated users are sent to `/login?next=`. Signed-in users are sent from login/register to `/dashboard`. `/admin` also checks `isAdmin`. A new public route must be added to `isPublicPath` or it will require login.
 
 Resume templates are three families (`classic`, `modern`, `minimal`) with variant ids in `TEMPLATE_VARIANTS` (`src/lib/resume/schema.ts`). The database check allows `classic|modern|minimal` plus an optional `-[a-z0-9]+` suffix. Rendering switches on family in `ResumePreview`, then `resolveTheme`. Add a variant in the schema, theme, and the matching template component together.
 
@@ -103,7 +103,7 @@ Schema changes are SQL migrations in `supabase/migrations/`, timestamped like th
 
 Tables in use: `profiles`, `resumes`, `resume_events`. Storage bucket: `resume-photos` (public read of objects, 2MB, jpeg/png/webp). Upload paths are prefixed with the user id (`storage.foldername(name)[1] = auth.jwt()->>'sub'`).
 
-Row Level Security is enabled. Policies restrict profiles, resumes, events, and photo objects to the owning user. `private` holds security-definer helpers and is not granted to `anon` or `authenticated`. New `security definer` functions must set `search_path = ''` and check authorization inside the function. `admin_dashboard()` raises `42501` unless `private.is_superadmin()` is true. `get_public_stats()` is executable by `anon` and `authenticated`; do not widen it to row-level data.
+Row Level Security is enabled. Policies restrict profiles, resumes, events, and photo objects to the owning user. `private` holds security-definer helpers and is not granted to `anon` or `authenticated`. New `security definer` functions must set `search_path = ''` and check authorization inside the function. `admin_dashboard()` raises `42501` unless `private.is_admin()` is true. `get_public_stats()` is executable by `anon` and `authenticated`; do not widen it to row-level data.
 
 Grants are explicit (`grant select, update on public.profiles`, and so on). Do not rely on a service-role key. None is in `.env.example` or the app code.
 
@@ -114,12 +114,11 @@ Checked-in types are `src/lib/supabase/database.types.ts`. There is no npm scrip
 ## 7. Security
 
 - Never commit `.env` or other local env files, keys, or tokens. `.gitignore` ignores `.env*` except `.env.example`. For local dev, copy `.env.example` to `.env`. Change `.env.example` only when a new variable is required, and use placeholders.
-- Server-only secrets: `RESEND_API_KEY`, `SUPERADMIN_EMAILS`. Do not prefix them with `NEXT_PUBLIC_`.
-- Local seed credentials in `supabase/seed.sql` are for development only; do not copy them into docs, logs, or committed env files beyond what `.env.example` already documents.
-- Do not commit real account passwords in `supabase/seed.sql`. `supabase db reset` runs that file as SQL and cannot read environment variables. Local admin access should use `SUPERADMIN_EMAILS` or `app_metadata.role` on the local dev user. The current seed still embeds a cloud-linked superadmin password; do not copy it into docs, logs, or new files.
+- Server-only secrets: `RESEND_API_KEY`, `ADMIN_EMAILS`. Do not prefix them with `NEXT_PUBLIC_`.
+- `supabase/seed.sql` does not seed users or passwords. `supabase db reset` still runs that file after migrations. Local admin access uses `ADMIN_EMAILS` or `app_metadata.role` in Supabase (dashboard or one-off SQL). Scripts that need a user require env credentials (for example `SEED_USER_EMAIL` / `SEED_USER_PASSWORD`).
 - Do not log passwords, tokens, or raw PDF payloads.
 - Enforce auth in server actions and route handlers. RLS is the backstop, not a reason to skip the user-id filter.
-- Superadmin access is `app_metadata.role = "superadmin"` or an email in `SUPERADMIN_EMAILS` (`src/lib/admin/auth.ts`). Do not gate `/admin` only in the client.
+- Admin access is `app_metadata.role = "admin"` or an email in `ADMIN_EMAILS` (`src/lib/admin/auth.ts`). Do not gate `/admin` only in the client.
 - Treat request input, including auth `next` and email HTML, as untrusted. Validate with Zod on the server.
 - Ask before changing auth, RLS, storage policies, grants, or admin RPCs.
 

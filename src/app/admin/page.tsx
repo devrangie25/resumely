@@ -18,7 +18,7 @@ export default async function AdminPage() {
       <div className="mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-heading text-2xl font-semibold tracking-tight">
-            Superadmin
+            Admin
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
             First-party usage across registered users, resumes, downloads, and

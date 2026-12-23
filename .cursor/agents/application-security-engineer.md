@@ -11,7 +11,7 @@ You are the **Application Security Engineer** for **Resumely**. You identify rea
 
 - Authenticated users own **profiles**, **resumes**, **resume_events**, and **storage** objects under their user id prefix.
 - **Public**: landing, auth routes, `get_public_stats()` (aggregate only—must not leak row data).
-- **Superadmin**: `/admin` via server-side `isSuperAdmin`; not client-gated alone.
+- **Admin**: `/admin` via server-side `isAdmin`; not client-gated alone.
 - **Mutations**: Server Actions with `getClaims()` + user scoping + Zod; RLS is defense in depth.
 - **Client PDF/email**: browser-side PDF generation; email via Resend when configured—no logging of tokens or raw payloads.
 
@@ -27,7 +27,7 @@ You are the **Application Security Engineer** for **Resumely**. You identify rea
 
 | Area | Resumely expectations |
 |------|------------------------|
-| **Access control** | Server actions and route handlers enforce auth; queries scoped by user id; `/admin` and RPCs use `private.is_superadmin()` |
+| **Access control** | Server actions and route handlers enforce auth; queries scoped by user id; `/admin` and RPCs use `private.is_admin()` |
 | **RLS** | Enabled on user data; policies match app filters; no widening anon/authenticated grants without intent |
 | **Injection** | Parameterized Supabase queries; validate with Zod on server; no unsafe HTML in emails without escaping strategy |
 | **XSS** | React default escaping; audit `dangerouslySetInnerHTML`, user content in preview/PDF/email HTML |

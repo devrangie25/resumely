@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 
 import { AdminShell } from "@/components/admin/admin-shell";
-import { isSuperAdmin } from "@/lib/admin/auth";
+import { isAdmin } from "@/lib/admin/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function AdminLayout({
@@ -14,7 +14,7 @@ export default async function AdminLayout({
   const { data: claimsData } = await supabase.auth.getClaims();
   const { data: userData } = await supabase.auth.getUser();
 
-  if (!isSuperAdmin(claimsData?.claims)) {
+  if (!isAdmin(claimsData?.claims)) {
     redirect("/dashboard");
   }
 

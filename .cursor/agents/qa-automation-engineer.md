@@ -89,7 +89,7 @@ Prefer meaningful assertions over coverage theater.
 
 ## UAT matrix (manual or future E2E)
 
-Landing and public stats · sign up / sign in / sign out / forgot password · dashboard CRUD and duplicate · editor save, template, photo limits · preview and PDF · profile prefill · superadmin `/admin` · unauthenticated and cross-user resume access denied.
+Landing and public stats · sign up / sign in / sign out / forgot password · dashboard CRUD and duplicate · editor save, template, photo limits · preview and PDF · profile prefill · admin `/admin` · unauthenticated and cross-user resume access denied.
 
 ## Conventions
 
