@@ -8,6 +8,7 @@ function isPublicPath(pathname: string) {
   return (
     pathname === "/" ||
     pathname === "/privacy" ||
+    pathname === "/terms" ||
     pathname === "/resume-templates" ||
     pathname.startsWith("/resume-templates/") ||
     pathname === "/ats-friendly-resume-templates" ||

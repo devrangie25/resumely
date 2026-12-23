@@ -27,13 +27,15 @@ describe("getIndexablePublicPathsForSitemap", () => {
     process.env.NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL = prevPublic;
   });
 
-  it("omits /privacy until a contact email is configured", () => {
+  it("omits legal pages until a contact email is configured", () => {
     delete process.env.PRIVACY_CONTACT_EMAIL;
     delete process.env.NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL;
     expect(getIndexablePublicPathsForSitemap()).not.toContain("/privacy");
+    expect(getIndexablePublicPathsForSitemap()).not.toContain("/terms");
 
     process.env.PRIVACY_CONTACT_EMAIL = "privacy@resumely.test";
     expect(getIndexablePublicPathsForSitemap()).toContain("/privacy");
+    expect(getIndexablePublicPathsForSitemap()).toContain("/terms");
   });
 });
 

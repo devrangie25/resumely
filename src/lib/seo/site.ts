@@ -1,5 +1,7 @@
 const FALLBACK_SITE_URL = "http://localhost:3000";
 
+export const PRODUCTION_SITE_URL = "https://getresumely.app";
+
 /** Canonical origin for metadata, sitemap, and JSON-LD (no trailing slash). */
 export function getSiteUrl(): string {
   const raw =
@@ -8,6 +10,15 @@ export function getSiteUrl(): string {
     FALLBACK_SITE_URL;
   const withProtocol = raw.startsWith("http") ? raw : `https://${raw}`;
   return withProtocol.replace(/\/$/, "");
+}
+
+/** Origin shown in legal contact blocks (always the public site, not local dev). */
+export function getLegalContactSiteUrl(): string {
+  const url = getSiteUrl();
+  if (/localhost|127\.0\.0\.1/.test(url)) {
+    return PRODUCTION_SITE_URL;
+  }
+  return url;
 }
 
 export const SITE_NAME = "Resumely";

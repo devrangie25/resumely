@@ -12,6 +12,7 @@ export const INDEXABLE_PUBLIC_PATHS = [
   "/resume-templates/traditional",
   "/ats-friendly-resume-templates",
   "/privacy",
+  "/terms",
   "/login",
   "/register",
   "/forgot-password",
@@ -23,14 +24,21 @@ export function isIndexablePublicPath(pathname: string): boolean {
   return INDEXABLE_PUBLIC_PATHS.includes(pathname as IndexablePublicPath);
 }
 
+const LEGAL_PAGES_REQUIRING_CONTACT = ["/privacy", "/terms"] as const;
+
 /**
- * Paths included in sitemap.xml. Privacy is omitted until a contact email is set.
+ * Paths included in sitemap.xml. Legal pages are omitted until a contact email is set.
  */
 export function getIndexablePublicPathsForSitemap(): IndexablePublicPath[] {
   if (getPrivacyContactEmail()) {
     return [...INDEXABLE_PUBLIC_PATHS];
   }
-  return INDEXABLE_PUBLIC_PATHS.filter((path) => path !== "/privacy");
+  return INDEXABLE_PUBLIC_PATHS.filter(
+    (path) =>
+      !LEGAL_PAGES_REQUIRING_CONTACT.includes(
+        path as (typeof LEGAL_PAGES_REQUIRING_CONTACT)[number],
+      ),
+  );
 }
 
 /** Marketing landing pages (for nav / sitemap grouping). */
