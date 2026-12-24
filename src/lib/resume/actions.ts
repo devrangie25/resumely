@@ -4,7 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { trackResumeEvent } from "@/lib/analytics/events";
-import { applyProfileToNewResume } from "@/lib/profile/content";
+import {
+  applyProfileToNewResume,
+  syncProfileIntoResumeContent,
+} from "@/lib/profile/content";
 import type { ProfileRow } from "@/lib/profile/defaults";
 import { emptyResumeContent, parseResumeContent } from "@/lib/resume/defaults";
 import {
@@ -114,6 +117,43 @@ export async function updateResume(
   revalidatePath(`/resumes/${id}/edit`);
   revalidatePath(`/resumes/${id}/preview`);
   return { error: null };
+}
+
+export async function syncResumeFromProfile(id: string) {
+  const { supabase, userId } = await requireUserId();
+
+  const [{ data: resume, error: resumeError }, { data: profile }, { data: userData }] =
+    await Promise.all([
+      supabase
+        .from("resumes")
+        .select("content")
+        .eq("id", id)
+        .eq("user_id", userId)
+        .single(),
+      supabase.from("profiles").select("*").eq("id", userId).single(),
+      supabase.auth.getUser(),
+    ]);
+
+  if (resumeError || !resume) {
+    return {
+      error: resumeError?.message ?? "Resume not found.",
+      content: null as ResumeContent | null,
+    };
+  }
+
+  const current = parseResumeContent(resume.content);
+  const synced = syncProfileIntoResumeContent(
+    current,
+    profile as ProfileRow | null,
+    userData.user?.email ?? "",
+  );
+
+  const updateResult = await updateResume(id, { content: synced });
+  if (updateResult.error) {
+    return { error: updateResult.error, content: null };
+  }
+
+  return { error: null, content: synced };
 }
 
 export async function duplicateResume(id: string) {

@@ -15,6 +15,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { SyncProfileToResumeButton } from "@/components/resume/sync-profile-to-resume-button";
 import { deleteResume, duplicateResume } from "@/lib/resume/actions";
 
 type ResumeActionsProps = {
@@ -75,6 +76,7 @@ export function ResumeActions({ id, title }: ResumeActionsProps) {
         >
           {pending === "duplicate" ? "Duplicating..." : "Duplicate"}
         </Button>
+        <SyncProfileToResumeButton resumeId={id} size="sm" />
         <Button
           variant="destructive"
           size="sm"

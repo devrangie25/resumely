@@ -9,6 +9,7 @@ import {
 import { PhotoUpload } from "@/components/editor/photo-upload";
 import { DownloadPdfButton } from "@/components/pdf/download-pdf-button";
 import { SendResumeButton } from "@/components/resume/send-resume-button";
+import { SyncProfileToResumeButton } from "@/components/resume/sync-profile-to-resume-button";
 import { updateResume } from "@/lib/resume/actions";
 import { parseResumeContent } from "@/lib/resume/defaults";
 import {
@@ -85,6 +86,14 @@ export function AuthenticatedResumeEditor({
       previewHref={`/resumes/${resumeId}/preview`}
       toolbarActions={
         <>
+          <SyncProfileToResumeButton
+            resumeId={resumeId}
+            onSynced={(synced) => {
+              setContent(synced);
+              setError(null);
+              setStatus("saved");
+            }}
+          />
           <SendResumeButton
             resumeId={resumeId}
             content={content}
