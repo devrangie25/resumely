@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { resetPasswordSchema } from "@/lib/auth/schemas";
 import {
   awardItemSchema,
   certificationItemSchema,
@@ -36,15 +37,8 @@ export const profileSchema = z
   })
   .merge(profileResumeSectionsSchema);
 
-export const changePasswordSchema = z
-  .object({
-    password: z.string().min(6, "Password must be at least 6 characters."),
-    confirmPassword: z.string().min(6, "Confirm your password."),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords do not match.",
-    path: ["confirmPassword"],
-  });
+/** Same rules as registration / reset-password (min length + confirm match). */
+export const changePasswordSchema = resetPasswordSchema;
 
 export type ProfileFormValues = z.infer<typeof profileSchema>;
-export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;
+export type ChangePasswordValues = z.infer<typeof resetPasswordSchema>;

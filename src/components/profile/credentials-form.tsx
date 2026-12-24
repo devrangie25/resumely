@@ -2,9 +2,11 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
+import { toast } from "sonner";
 import type { z } from "zod";
 
+import { PasswordField } from "@/components/auth/password-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,78 +15,97 @@ import { changePasswordSchema } from "@/lib/profile/schemas";
 
 type PasswordValues = z.infer<typeof changePasswordSchema>;
 
-export function CredentialsForm({ email }: { email: string }) {
+export function CredentialsForm({
+  email,
+  showPasswordForm = true,
+}: {
+  email: string;
+  showPasswordForm?: boolean;
+}) {
   const [formError, setFormError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
 
   const form = useForm<PasswordValues>({
     resolver: zodResolver(changePasswordSchema),
     defaultValues: { password: "", confirmPassword: "" },
+    mode: "onTouched",
+  });
+
+  const passwordValue = useWatch({
+    control: form.control,
+    name: "password",
+    defaultValue: "",
   });
 
   async function onSubmit(values: PasswordValues) {
     setFormError(null);
-    setSaved(false);
     const result = await updatePassword(values);
 
     if (result.error) {
       setFormError(result.error);
+      toast.error(result.error);
       return;
     }
 
     form.reset();
-    setSaved(true);
+    toast.success("Password updated");
   }
 
   return (
     <div className="grid gap-6">
-      <div className="grid gap-1.5">
-        <Label htmlFor="email">Email</Label>
-        <Input id="email" type="email" value={email} readOnly disabled />
+      <div className="grid gap-1.5 rounded-lg bg-muted/50 p-4">
+        <Label htmlFor="sign-in-email">Sign-in email</Label>
+        <Input
+          id="sign-in-email"
+          type="email"
+          value={email}
+          readOnly
+          disabled
+          className="bg-background"
+        />
         <p className="text-xs text-muted-foreground">
           Your sign-in email cannot be changed here.
         </p>
       </div>
 
-      <form className="grid gap-4" onSubmit={form.handleSubmit(onSubmit)}>
-        <div className="grid gap-1.5">
-          <Label htmlFor="password">New password</Label>
-          <Input
+      {showPasswordForm ? (
+        <form
+          className="grid gap-4"
+          onSubmit={form.handleSubmit(onSubmit)}
+          noValidate
+        >
+          <PasswordField
             id="password"
-            type="password"
+            label="New password"
             autoComplete="new-password"
-            {...form.register("password")}
+            registration={form.register("password")}
+            error={form.formState.errors.password}
+            showStrength
+            strengthValue={passwordValue}
           />
-          {form.formState.errors.password ? (
-            <p className="text-sm text-destructive">
-              {form.formState.errors.password.message}
-            </p>
-          ) : null}
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="confirmPassword">Confirm new password</Label>
-          <Input
+          <PasswordField
             id="confirmPassword"
-            type="password"
+            label="Confirm new password"
             autoComplete="new-password"
-            {...form.register("confirmPassword")}
+            registration={form.register("confirmPassword")}
+            error={form.formState.errors.confirmPassword}
           />
-          {form.formState.errors.confirmPassword ? (
-            <p className="text-sm text-destructive">
-              {form.formState.errors.confirmPassword.message}
+          {formError ? (
+            <p className="text-sm text-destructive" role="alert">
+              {formError}
             </p>
           ) : null}
-        </div>
-        {formError ? <p className="text-sm text-destructive">{formError}</p> : null}
-        {saved ? (
-          <p className="text-sm text-muted-foreground">Password updated.</p>
-        ) : null}
-        <div>
-          <Button type="submit" variant="outline" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? "Updating..." : "Update password"}
-          </Button>
-        </div>
-      </form>
+          <div>
+            <Button
+              type="submit"
+              variant="outline"
+              className="w-full sm:w-auto"
+              disabled={form.formState.isSubmitting}
+            >
+              {form.formState.isSubmitting ? "Updating..." : "Update password"}
+            </Button>
+          </div>
+        </form>
+      ) : null}
     </div>
   );
 }
