@@ -25,7 +25,7 @@ export type AdminUserRow = {
   email: string | null;
   full_name: string | null;
   created_at: string;
-  is_superadmin: boolean;
+  is_admin: boolean;
   resume_count: number;
   download_count: number;
   email_send_count: number;
@@ -125,7 +125,7 @@ export function parseAdminDashboard(value: unknown): AdminDashboardData {
             email: typeof row.email === "string" ? row.email : null,
             full_name: typeof row.full_name === "string" ? row.full_name : null,
             created_at: asString(row.created_at),
-            is_superadmin: asBoolean(row.is_superadmin),
+            is_admin: asBoolean(row.is_admin),
             resume_count: asNumber(row.resume_count),
             download_count: asNumber(row.download_count),
             email_send_count: asNumber(row.email_send_count),

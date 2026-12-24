@@ -1,4 +1,4 @@
-import { isSuperadminEmail } from "@/lib/admin/auth";
+import { isAdminEmail } from "@/lib/admin/auth";
 import { parseAdminDashboard } from "@/lib/analytics/stats";
 import { createClient } from "@/lib/supabase/server";
 
@@ -13,7 +13,7 @@ export async function loadAdminDashboard() {
       ...parsed,
       users: parsed.users.map((user) => ({
         ...user,
-        is_superadmin: user.is_superadmin || isSuperadminEmail(user.email),
+        is_admin: user.is_admin || isAdminEmail(user.email),
       })),
     },
   };

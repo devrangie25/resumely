@@ -68,9 +68,9 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <nav aria-label="Superadmin" className="grid gap-1">
+      <nav aria-label="Admin" className="grid gap-1">
         <p className="px-3 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-          Superadmin
+          Admin
         </p>
         {adminPrimaryNav.map((item) => {
           const Icon = primaryIcons[item.label];

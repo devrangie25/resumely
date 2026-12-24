@@ -20,7 +20,7 @@ Read when steps 3–4 need project-specific checks. Primary source: [AGENTS.md](
 
 - No secrets in client or committed env files
 - Auth enforced in server actions and route handlers (RLS is backstop only)
-- `/admin`: `isSuperAdmin` on server, not client-only
+- `/admin`: `isAdmin` on server, not client-only
 - DB/auth/RLS/storage/grants changes: flag for explicit approval
 - PDF and email: no logging of tokens or raw payloads
 

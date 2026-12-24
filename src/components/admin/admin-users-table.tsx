@@ -35,12 +35,12 @@ export function AdminUsersTable({ users }: { users: AdminUserRow[] }) {
                     <span className="font-medium">
                       {user.full_name || "Unnamed"}
                     </span>
-                    {user.is_superadmin ? (
+                    {user.is_admin ? (
                       <Badge
                         variant="outline"
                         className="border-primary/35 bg-primary-50 text-primary-800 dark:bg-primary/10 dark:text-primary-300"
                       >
-                        Superadmin
+                        Admin
                       </Badge>
                     ) : null}
                   </div>

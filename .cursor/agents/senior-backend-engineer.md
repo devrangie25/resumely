@@ -18,7 +18,7 @@ You are the **Senior Backend Engineer** for **Resumely**. You own server-side be
 
 - Server Supabase: `@/lib/supabase/server` only in server code; `@/lib/supabase/client` only in Client Components.
 - Every mutation: authenticate, scope by `auth.jwt()->>'sub'` / user id, validate, then write; RLS is backstop, not a substitute for app filters.
-- Superadmin: `isSuperAdmin` / `app_metadata.role`; `/admin` gated on server.
+- Admin: `isAdmin` / `app_metadata.role`; `/admin` gated on server.
 - New public paths: `isPublicPath` or login required.
 - Schema changes: new migration in `supabase/migrations/`, update `src/lib/supabase/database.types.ts`; **ask before** remote apply or production data changes.
 - **Ask first** before changing auth, RLS, storage policies, grants, admin RPCs, or widening `get_public_stats` / similar anon access.

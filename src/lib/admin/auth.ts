@@ -1,4 +1,4 @@
-export const SUPERADMIN_ROLE = "superadmin";
+export const ADMIN_ROLE = "admin";
 
 type AppMetadata = {
   role?: string;
@@ -9,27 +9,27 @@ type AuthClaims = {
   app_metadata?: AppMetadata;
 };
 
-export function getSuperadminEmails() {
-  return (process.env.SUPERADMIN_EMAILS ?? "")
+export function getAdminEmails() {
+  return (process.env.ADMIN_EMAILS ?? "")
     .split(",")
     .map((value) => value.trim().toLowerCase())
     .filter(Boolean);
 }
 
-export function isSuperadminEmail(email: string | null | undefined) {
+export function isAdminEmail(email: string | null | undefined) {
   const normalizedEmail = email?.trim().toLowerCase();
-  return Boolean(normalizedEmail && getSuperadminEmails().includes(normalizedEmail));
+  return Boolean(normalizedEmail && getAdminEmails().includes(normalizedEmail));
 }
 
-export function isSuperAdmin(claims: unknown) {
+export function isAdmin(claims: unknown) {
   if (!claims || typeof claims !== "object") {
     return false;
   }
 
   const { email, app_metadata } = claims as AuthClaims;
-  if (app_metadata?.role === SUPERADMIN_ROLE) {
+  if (app_metadata?.role === ADMIN_ROLE) {
     return true;
   }
 
-  return isSuperadminEmail(email);
+  return isAdminEmail(email);
 }
