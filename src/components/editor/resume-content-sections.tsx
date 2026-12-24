@@ -1,5 +1,6 @@
 "use client";
 
+import { XIcon } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -30,6 +31,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { ResumeDatePicker } from "@/components/editor/resume-date-picker";
 import { createId } from "@/lib/resume/defaults";
 import {
   LANGUAGE_LEVELS,
@@ -138,6 +140,152 @@ function SectionVisibility({
   );
 }
 
+function parseSkillDraft(value: string): string[] {
+  return value
+    .split(/[,;]+/)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
+}
+
+function SkillsSection({
+  content,
+  setContent,
+  onToggle,
+  showVisibility,
+  sectionAnchorPrefix,
+  sectionAnchorClass,
+}: {
+  content: ResumeContent;
+  setContent: React.Dispatch<React.SetStateAction<ResumeContent>>;
+  onToggle: (section: SectionId, visible: boolean) => void;
+  showVisibility: boolean;
+  sectionAnchorPrefix?: string;
+  sectionAnchorClass?: string;
+}) {
+  const [draft, setDraft] = useState("");
+
+  function commitDraft(raw: string) {
+    const names = parseSkillDraft(raw);
+    if (names.length === 0) {
+      return;
+    }
+
+    setContent((current) => {
+      const existing = new Set(
+        current.skills
+          .map((skill) => skill.name.trim().toLowerCase())
+          .filter(Boolean),
+      );
+      const toAdd = names.filter((name) => !existing.has(name.toLowerCase()));
+      if (toAdd.length === 0) {
+        return current;
+      }
+
+      return {
+        ...current,
+        skills: [
+          ...current.skills,
+          ...toAdd.map((name) => ({ id: createId(), name })),
+        ],
+      };
+    });
+    setDraft("");
+  }
+
+  function removeSkill(skillId: string) {
+    setContent((current) => ({
+      ...current,
+      skills: current.skills.filter((skill) => skill.id !== skillId),
+    }));
+  }
+
+  const hasSkills = content.skills.length > 0;
+
+  return (
+    <AccordionItem
+      value="skills"
+      id={profileSectionAnchorId(sectionAnchorPrefix, "skills")}
+      className={sectionAnchorClass}
+    >
+      <AccordionTrigger>{SECTION_LABELS.skills}</AccordionTrigger>
+      <AccordionContent>
+        <SectionVisibility
+          section="skills"
+          checked={content.sectionVisibility.skills}
+          onCheckedChange={(checked) => onToggle("skills", checked)}
+          showVisibility={showVisibility}
+        />
+        <div className="grid gap-4">
+          {hasSkills ? (
+            <ul
+              className="flex flex-wrap gap-2"
+              aria-label="Skills added to your profile"
+            >
+              {content.skills.map((skill) => {
+                const label = skill.name.trim() || "Untitled skill";
+                return (
+                  <li key={skill.id}>
+                    <span className="inline-flex h-6 max-w-full items-center rounded-full border border-border/80 bg-muted/50 py-0 pr-0.5 pl-2 text-xs leading-none">
+                      <span className="truncate">{label}</span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        className="size-5 shrink-0 rounded-full text-muted-foreground hover:text-foreground"
+                        aria-label={`Remove ${label}`}
+                        onClick={() => removeSkill(skill.id)}
+                      >
+                        <XIcon className="size-3" aria-hidden />
+                      </Button>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="rounded-lg border border-dashed bg-muted/20 px-4 py-5 text-center text-sm text-muted-foreground">
+              No skills yet. Add technologies, tools, or areas you know well.
+            </p>
+          )}
+
+          <div className="grid gap-2">
+            <Label htmlFor="skill-draft" className="sr-only">
+              Add skills
+            </Label>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <Input
+                id="skill-draft"
+                value={draft}
+                placeholder="e.g. TypeScript, React, Figma"
+                onChange={(event) => setDraft(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    commitDraft(draft);
+                  }
+                }}
+                className="min-w-0 flex-1"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                className="shrink-0 sm:min-w-28"
+                disabled={!draft.trim()}
+                onClick={() => commitDraft(draft)}
+              >
+                Add skills
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Press Enter or separate multiple skills with commas.
+            </p>
+          </div>
+        </div>
+      </AccordionContent>
+    </AccordionItem>
+  );
+}
+
 function SimpleListSection<
   T extends { id: string } & Record<string, string>,
 >({
@@ -150,6 +298,8 @@ function SimpleListSection<
   addLabel,
   onToggle,
   showVisibility,
+  sectionAnchorPrefix,
+  sectionAnchorClass,
 }: {
   section: SectionId;
   content: ResumeContent;
@@ -160,9 +310,15 @@ function SimpleListSection<
   addLabel: string;
   onToggle: (section: SectionId, visible: boolean) => void;
   showVisibility: boolean;
+  sectionAnchorPrefix?: string;
+  sectionAnchorClass?: string;
 }) {
   return (
-    <AccordionItem value={section}>
+    <AccordionItem
+      value={section}
+      id={profileSectionAnchorId(sectionAnchorPrefix, section)}
+      className={sectionAnchorClass}
+    >
       <AccordionTrigger>{SECTION_LABELS[section]}</AccordionTrigger>
       <AccordionContent>
         <SectionVisibility
@@ -176,19 +332,38 @@ function SimpleListSection<
             <div key={item.id} className="grid gap-3 rounded-lg border p-3">
               {fields.map((field) => (
                 <Field key={String(field.key)} label={field.label}>
-                  <Input
-                    value={item[field.key]}
-                    onChange={(event) =>
-                      setContent((current) => ({
-                        ...current,
-                        [section]: (current[section] as unknown as T[]).map((entry) =>
-                          entry.id === item.id
-                            ? { ...entry, [field.key]: event.target.value }
-                            : entry,
-                        ),
-                      }))
-                    }
-                  />
+                  {field.key === "date" ? (
+                    <ResumeDatePicker
+                      value={item[field.key]}
+                      onChange={(next) =>
+                        setContent((current) => ({
+                          ...current,
+                          [section]: (current[section] as unknown as T[]).map(
+                            (entry) =>
+                              entry.id === item.id
+                                ? { ...entry, [field.key]: next }
+                                : entry,
+                          ),
+                        }))
+                      }
+                      placeholder="Select date"
+                    />
+                  ) : (
+                    <Input
+                      value={item[field.key]}
+                      onChange={(event) =>
+                        setContent((current) => ({
+                          ...current,
+                          [section]: (current[section] as unknown as T[]).map(
+                            (entry) =>
+                              entry.id === item.id
+                                ? { ...entry, [field.key]: event.target.value }
+                                : entry,
+                          ),
+                        }))
+                      }
+                    />
+                  )}
                 </Field>
               ))}
               <ItemActions
@@ -241,14 +416,22 @@ function ComplexProjects({
   setContent,
   onToggle,
   showVisibility,
+  sectionAnchorPrefix,
+  sectionAnchorClass,
 }: {
   content: ResumeContent;
   setContent: React.Dispatch<React.SetStateAction<ResumeContent>>;
   onToggle: (section: SectionId, visible: boolean) => void;
   showVisibility: boolean;
+  sectionAnchorPrefix?: string;
+  sectionAnchorClass?: string;
 }) {
   return (
-    <AccordionItem value="projects">
+    <AccordionItem
+      value="projects"
+      id={profileSectionAnchorId(sectionAnchorPrefix, "projects")}
+      className={sectionAnchorClass}
+    >
       <AccordionTrigger>Projects</AccordionTrigger>
       <AccordionContent>
         <SectionVisibility
@@ -372,12 +555,19 @@ function ComplexProjects({
   );
 }
 
+function profileSectionAnchorId(prefix: string | undefined, section: string) {
+  return prefix ? `${prefix}-section-${section}` : undefined;
+}
+
 export function ResumeContentSections({
   content,
   setContent,
   showVisibility = true,
   onToggleSection,
   defaultOpen = ["summary", "experience"],
+  accordionOpen,
+  onAccordionOpenChange,
+  sectionAnchorPrefix,
   prepend,
 }: {
   content: ResumeContent;
@@ -385,6 +575,9 @@ export function ResumeContentSections({
   showVisibility?: boolean;
   onToggleSection?: (section: SectionId, visible: boolean) => void;
   defaultOpen?: string[];
+  accordionOpen?: string[];
+  onAccordionOpenChange?: (value: string[]) => void;
+  sectionAnchorPrefix?: string;
   prepend?: React.ReactNode;
 }) {
   function toggleSection(section: SectionId, visible: boolean) {
@@ -399,10 +592,26 @@ export function ResumeContentSections({
     }));
   }
 
+  const accordionProps =
+    accordionOpen !== undefined
+      ? {
+          value: accordionOpen,
+          onValueChange: (value: string[]) => onAccordionOpenChange?.(value),
+        }
+      : { defaultValue: defaultOpen };
+
+  const sectionAnchorClass = sectionAnchorPrefix
+    ? "scroll-mt-24"
+    : undefined;
+
   return (
-    <Accordion multiple defaultValue={defaultOpen}>
+    <Accordion multiple {...accordionProps}>
       {prepend}
-      <AccordionItem value="summary">
+      <AccordionItem
+        value="summary"
+        id={profileSectionAnchorId(sectionAnchorPrefix, "summary")}
+        className={sectionAnchorClass}
+      >
         <AccordionTrigger>Professional summary</AccordionTrigger>
         <AccordionContent>
           <SectionVisibility
@@ -412,6 +621,11 @@ export function ResumeContentSections({
             showVisibility={showVisibility}
           />
           <Textarea
+            id={
+              sectionAnchorPrefix
+                ? `${sectionAnchorPrefix}-focus-summary`
+                : undefined
+            }
             rows={5}
             value={content.summary}
             onChange={(event) =>
@@ -424,7 +638,11 @@ export function ResumeContentSections({
         </AccordionContent>
       </AccordionItem>
 
-      <AccordionItem value="experience">
+      <AccordionItem
+        value="experience"
+        id={profileSectionAnchorId(sectionAnchorPrefix, "experience")}
+        className={sectionAnchorClass}
+      >
         <AccordionTrigger>Work experience</AccordionTrigger>
         <AccordionContent>
           <SectionVisibility
@@ -483,14 +701,14 @@ export function ResumeContentSections({
                     />
                   </Field>
                   <Field label="Start date">
-                    <Input
+                    <ResumeDatePicker
                       value={item.startDate}
-                      onChange={(event) =>
+                      onChange={(next) =>
                         setContent((current) => ({
                           ...current,
                           experience: current.experience.map((entry) =>
                             entry.id === item.id
-                              ? { ...entry, startDate: event.target.value }
+                              ? { ...entry, startDate: next }
                               : entry,
                           ),
                         }))
@@ -498,15 +716,16 @@ export function ResumeContentSections({
                     />
                   </Field>
                   <Field label="End date">
-                    <Input
+                    <ResumeDatePicker
                       value={item.endDate}
                       disabled={item.current}
-                      onChange={(event) =>
+                      placeholder="Select end date"
+                      onChange={(next) =>
                         setContent((current) => ({
                           ...current,
                           experience: current.experience.map((entry) =>
                             entry.id === item.id
-                              ? { ...entry, endDate: event.target.value }
+                              ? { ...entry, endDate: next }
                               : entry,
                           ),
                         }))
@@ -599,7 +818,11 @@ export function ResumeContentSections({
         </AccordionContent>
       </AccordionItem>
 
-      <AccordionItem value="education">
+      <AccordionItem
+        value="education"
+        id={profileSectionAnchorId(sectionAnchorPrefix, "education")}
+        className={sectionAnchorClass}
+      >
         <AccordionTrigger>Education</AccordionTrigger>
         <AccordionContent>
           <SectionVisibility
@@ -673,30 +896,30 @@ export function ResumeContentSections({
                     />
                   </Field>
                   <Field label="Dates">
-                    <div className="grid grid-cols-2 gap-2">
-                      <Input
-                        placeholder="Start"
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      <ResumeDatePicker
                         value={item.startDate}
-                        onChange={(event) =>
+                        placeholder="Start date"
+                        onChange={(next) =>
                           setContent((current) => ({
                             ...current,
                             education: current.education.map((entry) =>
                               entry.id === item.id
-                                ? { ...entry, startDate: event.target.value }
+                                ? { ...entry, startDate: next }
                                 : entry,
                             ),
                           }))
                         }
                       />
-                      <Input
-                        placeholder="End"
+                      <ResumeDatePicker
                         value={item.endDate}
-                        onChange={(event) =>
+                        placeholder="End date"
+                        onChange={(next) =>
                           setContent((current) => ({
                             ...current,
                             education: current.education.map((entry) =>
                               entry.id === item.id
-                                ? { ...entry, endDate: event.target.value }
+                                ? { ...entry, endDate: next }
                                 : entry,
                             ),
                           }))
@@ -773,16 +996,13 @@ export function ResumeContentSections({
         </AccordionContent>
       </AccordionItem>
 
-      <SimpleListSection
-        section="skills"
+      <SkillsSection
         content={content}
         setContent={setContent}
-        items={content.skills}
-        fields={[{ key: "name", label: "Skill" }]}
-        emptyItem={() => ({ id: createId(), name: "" })}
-        addLabel="Add skill"
         onToggle={toggleSection}
         showVisibility={showVisibility}
+        sectionAnchorPrefix={sectionAnchorPrefix}
+        sectionAnchorClass={sectionAnchorClass}
       />
 
       <ComplexProjects
@@ -790,6 +1010,8 @@ export function ResumeContentSections({
         setContent={setContent}
         onToggle={toggleSection}
         showVisibility={showVisibility}
+        sectionAnchorPrefix={sectionAnchorPrefix}
+        sectionAnchorClass={sectionAnchorClass}
       />
 
       <SimpleListSection
@@ -813,9 +1035,15 @@ export function ResumeContentSections({
         addLabel="Add certification"
         onToggle={toggleSection}
         showVisibility={showVisibility}
+        sectionAnchorPrefix={sectionAnchorPrefix}
+        sectionAnchorClass={sectionAnchorClass}
       />
 
-      <AccordionItem value="languages">
+      <AccordionItem
+        value="languages"
+        id={profileSectionAnchorId(sectionAnchorPrefix, "languages")}
+        className={sectionAnchorClass}
+      >
         <AccordionTrigger>Languages</AccordionTrigger>
         <AccordionContent>
           <SectionVisibility
@@ -933,6 +1161,8 @@ export function ResumeContentSections({
         addLabel="Add award"
         onToggle={toggleSection}
         showVisibility={showVisibility}
+        sectionAnchorPrefix={sectionAnchorPrefix}
+        sectionAnchorClass={sectionAnchorClass}
       />
 
       <SimpleListSection
@@ -958,6 +1188,8 @@ export function ResumeContentSections({
         addLabel="Add reference"
         onToggle={toggleSection}
         showVisibility={showVisibility}
+        sectionAnchorPrefix={sectionAnchorPrefix}
+        sectionAnchorClass={sectionAnchorClass}
       />
     </Accordion>
   );
