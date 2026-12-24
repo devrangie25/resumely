@@ -1,42 +1,43 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it, afterEach } from "vitest";
 
-import { isSuperAdmin } from "@/lib/admin/auth";
+import { isAdmin } from "@/lib/admin/auth";
 
-const originalEmails = process.env.SUPERADMIN_EMAILS;
+const originalEmails = process.env.ADMIN_EMAILS;
 
 afterEach(() => {
   if (originalEmails === undefined) {
-    delete process.env.SUPERADMIN_EMAILS;
+    delete process.env.ADMIN_EMAILS;
   } else {
-    process.env.SUPERADMIN_EMAILS = originalEmails;
+    process.env.ADMIN_EMAILS = originalEmails;
   }
 });
 
-describe("isSuperAdmin", () => {
-  it("rejects missing claims", () => {
-    expect(isSuperAdmin(null)).toBe(false);
-    expect(isSuperAdmin(undefined)).toBe(false);
+describe("isAdmin", () => {
+  it("rejects missing or invalid claims", () => {
+    expect(isAdmin(null)).toBe(false);
+    expect(isAdmin(undefined)).toBe(false);
   });
 
-  it("accepts the superadmin role on app metadata", () => {
+  it("accepts the admin role on app metadata", () => {
     expect(
-      isSuperAdmin({
+      isAdmin({
         email: "person@example.com",
-        app_metadata: { role: "superadmin" },
+        app_metadata: { role: "admin" },
       }),
     ).toBe(true);
   });
 
-  it("accepts an allowlisted email, ignoring case and surrounding space", () => {
-    process.env.SUPERADMIN_EMAILS = " Admin@Example.com , other@example.com ";
+  it("accepts allowlisted emails", () => {
+    process.env.ADMIN_EMAILS = " Admin@Example.com , other@example.com ";
 
-    expect(isSuperAdmin({ email: "admin@example.com" })).toBe(true);
+    expect(isAdmin({ email: "admin@example.com" })).toBe(true);
   });
 
-  it("rejects everyone else", () => {
-    process.env.SUPERADMIN_EMAILS = "admin@example.com";
+  it("rejects non-admin users", () => {
+    process.env.ADMIN_EMAILS = "admin@example.com";
 
-    expect(isSuperAdmin({ email: "person@example.com" })).toBe(false);
-    expect(isSuperAdmin({ app_metadata: { role: "user" } })).toBe(false);
+    expect(isAdmin({ email: "person@example.com" })).toBe(false);
+    expect(isAdmin({ app_metadata: { role: "user" } })).toBe(false);
+    expect(isAdmin({ app_metadata: { role: "admin" } })).toBe(false);
   });
 });

@@ -1,6 +1,6 @@
 import { AppHeaderNav } from "@/components/app-header-nav";
 import { ResumelyLogo } from "@/components/brand/resumely-logo";
-import { isSuperAdmin } from "@/lib/admin/auth";
+import { isAdmin } from "@/lib/admin/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export async function AppHeader({ email }: { email?: string }) {
@@ -9,7 +9,7 @@ export async function AppHeader({ email }: { email?: string }) {
   const resolvedEmail =
     email ??
     (typeof data?.claims?.email === "string" ? data.claims.email : undefined);
-  const showAdmin = isSuperAdmin(data?.claims);
+  const showAdmin = isAdmin(data?.claims);
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">

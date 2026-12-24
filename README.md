@@ -27,7 +27,7 @@ npx supabase start
 npx supabase db reset
 ```
 
-`supabase/seed.sql` creates a confirmed local user (`dev@resumely.local` / `devpassword123`) for manual sign-in and optional scripts.
+`supabase/seed.sql` is intentionally empty. Register at `/register` for local sign-in. Sample-data scripts sign in with credentials you pass via env (see `scripts/seed-multipage-resumes.mts`).
 
 ### Social login
 
